@@ -1,5 +1,14 @@
 [
  {
+  "id": 5,
+  "date": "25 December 2026",
+  "notes": [
+   "A cleaner, sharper design throughout",
+   "Topics are now listed down the side, with their subtopics next to them",
+   "The version date is shown at the bottom of the homepage and in Settings"
+  ]
+ },
+ {
   "id": 4,
   "date": "25 December 2026",
   "notes": [
