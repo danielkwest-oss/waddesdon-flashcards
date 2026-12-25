@@ -140,7 +140,20 @@ main.wide{flex:1;display:flex;flex-direction:column;max-width:1548px;margin:0 au
 .pick:has(:checked) i{background:var(--c);border-color:var(--c);color:var(--panel)}
 .pick:has(:disabled){opacity:.5;cursor:default;border-color:var(--line)}
 .pick:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
-.pick .tag{margin-left:auto;flex:none}
+.pick>span:not(.tag){white-space:pre-line}
+.pick .tag{margin-left:auto;flex:none}.pick .tag+.tag{margin-left:0}
+
+.dg{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dg text{fill:var(--ink);stroke:none;font:600 15px "Open Sans","Segoe UI",sans-serif}.dg .s{font-size:12.5px;font-weight:400}.dg .q{font-size:22px;fill:var(--c)}
+.dg .f{fill:var(--s)}.dg .f2{fill:color-mix(in srgb,var(--c) 32%,var(--panel))}.dg .h{fill:color-mix(in srgb,var(--c) 45%,var(--panel))}.dg .w{fill:var(--panel)}
+.dg .d,.dg .dot{fill:var(--c);stroke:none}.dg .dot{fill:var(--ink)}.dg .fl{fill:color-mix(in srgb,var(--c) 22%,var(--panel));stroke:none}.dg .dk{fill:var(--ink)}
+.dg .k{stroke-width:5}.dg .k2{stroke-width:6;stroke:var(--c)}.dg .ld{stroke-width:1.5}.dg .lab{fill:var(--gold);stroke:none}.dg .lt{fill:#1D2420;font-size:17px;font-weight:700}
+.dg .ar{stroke-width:2}.dg .g{stroke:var(--line);stroke-width:1}.dg .ds{stroke-dasharray:5 5;stroke-width:1.4;stroke:var(--ink2)}.dg .cv{stroke:var(--c);stroke-width:3.5}.dg .big{stroke-width:3}
+.kind{font:700 12px/20px "Open Sans","Segoe UI",sans-serif;color:var(--c);border:1px solid currentColor;border-radius:4px;padding:0 7px;white-space:nowrap}
+.tx{white-space:pre-line}
+.tx.fig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;min-height:0;font-size:clamp(16px,1.3vw,26px)}
+.fig .dg{width:100%;height:100%;min-height:0;max-height:100%}
+.fig span{min-width:0}
 
 /* settings */
 dialog{margin:auto;width:min(580px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:24px 28px;box-shadow:var(--sh3)}
@@ -167,12 +180,13 @@ dialog p{font-size:14px;color:var(--ink2)}
 <script>
 /* the number changes with each update, so the browser can't reuse an old copy of the questions */
 try{window.QV=localStorage.getItem("wadd-cards-q")||""}catch(e){window.QV=""}
+document.write('<script src="diagrams.js'+(/^\d+$/.test(QV)?"?v="+QV:"")+'"><\/script>');
 document.write('<script src="questions.js'+(/^\d+$/.test(QV)?"?v="+QV:"")+'"><\/script>');
 </script>
 <script id="main">
 "use strict";
 const $=s=>document.querySelector(s),app=$("#app"),KEY="wadd-cards";
-const NAMES={sep:"Separate Sciences",comb:"Combined Science: Trilogy"};
+const NAMES={ks3:"KS3 Science",comb:"Combined Science: Trilogy",sep:"Separate Sciences"},SHORT={ks3:"KS3",comb:"Combined",sep:"Separate"};
 const SPEC={sep:"Biology 8461, Chemistry 8462 and Physics 8463",comb:"8464"};
 let S={bank:"sep",tier:"Higher",subj:"Biology",open:"",bin:{},theme:""};
 let isNew=true;
@@ -189,7 +203,7 @@ const inTier=q=>S.tier==="Higher"||!q[2];
 /* addresses: #sep/P/4.2.1 opens a subtopic, #sep/P/4.2 a whole topic, and #sep/P/4.2/choose its question list.
    They can all be linked from a lesson slide */
 function route(){
-  const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)(\/choose)?$/);cur=null;picking=false;cards=[];up=[];chosen=[];own=false;
+  const m=location.hash.match(/^#(ks3|sep|comb)\/([BCP])\/([\d.]+)(\/choose)?$/);cur=null;picking=false;cards=[];up=[];chosen=[];own=false;
   if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2]){if(t.c===m[3])cur={topics:[t],u:null};for(const u of t.st)if(u.c===m[3])cur={topics:[t],u}}
   if(cur){const t=cur.topics[0];S.bank=m[1];S.subj=t.s;S.open=m[2]+t.c;save();if(m[4]){picking=viaHome=true;ptopic=t}else deal([])}
   render();scrollTo(0,0);if(ready)applyUpdate();
@@ -202,8 +216,8 @@ function unbin(q){const h=HOME.get(q),left=(S.bin[h.id]||[]).filter(x=>x!==q[0])
 /* choosing your own questions: chosen holds them in the order they were ticked */
 function picker(){
   const one=cur.u,t=one?cur.topics[0]:ptopic,groups=one?[one]:t.st;list=groups.flatMap(forTier);
-  const row=q=>`<label class="pick"><input type="checkbox" data-q="${list.indexOf(q)}"><i aria-hidden="true"></i><span>${esc(q[0])}</span>${q[2]?`<span class="htb tag">HT</span>`:""}${isBinned(q)?`<small class="tag">Binned</small>`:""}</label>`;
-  app.innerHTML=`<div class="bar pbar"><div><p class="crumb">${NAMES[S.bank]} · ${one?S.tier+" · "+one.c+" "+esc(one.t):t.s+" · "+S.tier}</p><h1>Choose up to six questions</h1></div>
+  const row=q=>`<label class="pick"><input type="checkbox" data-q="${list.indexOf(q)}"><i aria-hidden="true"></i><span>${esc(q[0])}</span>${q[3]?kind(q).replace("kind","kind tag"):""}${q[2]?`<span class="htb tag">HT</span>`:""}${isBinned(q)?`<small class="tag">Binned</small>`:""}</label>`;
+  app.innerHTML=`<div class="bar pbar"><div><p class="crumb">${NAMES[S.bank]} · ${S.bank==="ks3"?"":S.tier+" · "}${one?one.c+" "+esc(one.t):t.s}</p><h1>Choose up to six questions</h1></div>
   <div class="acts"><span class="count" id="pn"></span><button class="btn" id="px">Cancel</button><button class="btn" id="pc">Clear</button><button class="btn pri" id="pg"></button></div></div>`+
   (one?"":`<div class="chips" role="group" aria-label="Topic">${BANKS[S.bank].filter(x=>x.s===t.s).map(x=>`<button class="chip" data-chip="${x.c}" aria-pressed="${x===t}" aria-label="${x.c} ${esc(x.t)}"><b>${x.c}</b><span>${esc(x.t)}</span><em hidden></em></button>`).join("")}</div><h2 class="main2">${t.c} ${esc(t.t)}</h2>`)+
   groups.map(u=>(one?"":`<h3 class="grp">${u.c} ${esc(u.t)}</h3>`)+`<div class="picks">${forTier(u).map(row).join("")}</div>`).join("");
@@ -234,7 +248,7 @@ async function loadNews(){
   if(isNew){isNew=false;markSeen()}
   else if(!S.codes){S.codes=codes();save()}
   const now=codes();changed=[];
-  for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c;if(S.codes[id]!==now[id])changed.push(`${k==="sep"?"Separate":"Combined"} ${t.s} ${u.c} ${u.t}`)}
+  for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c;if(S.codes[id]&&S.codes[id]!==now[id])changed.push(`${SHORT[k]} ${t.s} ${u.c} ${u.t}`)}
   showNews();
 }
 function showNews(){
@@ -243,7 +257,7 @@ function showNews(){
   box.hidden=!newsOpen&&!fresh.length&&!changed.length;if(box.hidden){box.innerHTML="";box.className="";return}
   box.className="news";
   const ul=a=>`<ul>${a.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`;
-  box.innerHTML=`<h2>What’s new</h2>`+(changed.length?`<h3>Questions updated</h3>`+ul(changed.slice(0,8).concat(changed.length>8?[`and ${changed.length-8} more subtopics`]:[])):"")+
+  box.innerHTML=`<h2>What’s new</h2>`+(changed.length?`<h3>Questions updated</h3>`+ul(changed.length>12?[`Questions changed or added in ${changed.length} subtopics`]:changed):"")+
    list.map((e,i)=>(i&&list[i-1].date===e.date?"":(i?"</ul>":"")+`<h3>${esc(e.date)}</h3><ul>`)+e.notes.map(n=>`<li>${esc(n)}</li>`).join("")).join("")+(list.length?"</ul>":"")+(list.length||changed.length?"":"<p>No notes could be loaded. Try again when you’re online.</p>")+`<button class="btn" id="nk">${newsOpen?"Close":"Got it"}</button>`;
 }
 const status=t=>{const e=$("#cs");if(e)e.textContent=t};
@@ -253,11 +267,11 @@ async function check(asked){
   let msg="You have the latest version.";
   try{
     const get=async f=>{const res=await fetch(f+"?fresh="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!res.ok)throw 0;return res};
-    const files=["./","questions.js","whatsnew.json"],got=await Promise.all(files.map(get)),txt=await Promise.all(got.map(x=>x.clone().text()));
+    const files=["./","questions.js","whatsnew.json","diagrams.js"],got=await Promise.all(files.map(get)),txt=await Promise.all(got.map(x=>x.clone().text()));
     const doc=new DOMParser().parseFromString(txt[0],"text/html"),same=id=>doc.getElementById(id)&&doc.getElementById(id).textContent===document.getElementById(id).textContent;
     if(!doc.getElementById("main"))throw 0;
     const w={};new Function("window",txt[1])(w);
-    if(!same("main")||!same("css")||JSON.stringify(w.BANKS)!==JSON.stringify(BANKS)){
+    if(!same("main")||!same("css")||JSON.stringify(w.BANKS)!==JSON.stringify(BANKS)||!txt[3].includes(diagram.toString())){
       const k=(await caches.keys()).filter(n=>n.startsWith("wadd-cards-")).pop();
       if(k){const c=await caches.open(k);await Promise.all(files.map((f,i)=>c.put(f,got[i])))}
       try{localStorage.setItem("wadd-cards-q",Date.now())}catch(e){}
@@ -278,10 +292,13 @@ const title=()=>cur.u?cur.u.t:cur.topics.length>1?`Mixed ${cur.topics[0].s}`:cur
 function render(){document.title=(cur?title()+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.topics[0].s:"home";
   $("#hp").hidden=!cur;document.body.classList.toggle("away",!!cur);cur?picking?picker():starter():home()}
 const seg=(name,opts,val)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div>`;
-const tierSeg=()=>seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier);
-const courseSeg=()=>seg("Course",[["comb","Combined Science"],["sep","Separate sciences"]],S.bank);
+const tierSeg=()=>S.bank==="ks3"?"":seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier);
+const courseSeg=()=>seg("Course",[["ks3","KS3"],["comb","Combined Science"],["sep","Separate sciences"]],S.bank);
 const SUBJ=["Biology","Chemistry","Physics"];
 const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const KIND={calc:"Calculation",unit:"Conversion",prac:"Practical",diag:"Diagram"};
+const kind=q=>q[3]?`<span class="kind">${KIND[q[3].k]}</span>`:"";
+const text=(q,i)=>q[3]&&q[3].d?`<div class="tx fig">${diagram(q[3].d)}<span>${esc(q[i])}</span></div>`:`<div class="tx">${esc(q[i])}</div>`;
 const plural=(n,w)=>`${n.toLocaleString("en-GB")} ${w}${n===1?"":"s"}`;
 function home(){
   const B=BANKS[S.bank],subs=B.flatMap(t=>t.st),n=subs.reduce((a,u)=>a+forTier(u).length,0),s=S.subj,T=B.filter(t=>t.s===s);
@@ -296,7 +313,7 @@ function home(){
   t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="${at+u.c}"><span class="code">${u.c}</span>${esc(u.t)}<small>${h?`<span class="htb">${h} HT</span>`:""}${plural(forTier(u).length,"question")}${ARROW}</small></a>`}).join("")+
   `</section></div>
   <footer class="foot">${HOSTED?`<span data-ver></span><button class="lk" id="cu">Check for updates</button><button class="lk" id="wn">What’s new</button><span id="cs" role="status"></span>`:""}
-  <p>${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Settings and binned questions are saved on this device only.</p></footer></div>`;
+  <p>${n.toLocaleString("en-GB")} ${S.tier==="Foundation"&&S.bank!=="ks3"?"Foundation ":""}questions in ${subs.length} subtopics, ${S.bank==="ks3"?"for KS3 Science":`for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]})`}. Settings and binned questions are saved on this device only.</p></footer></div>`;
   showNews();showVersion();
 }
 /* the version is the date and time GitHub last published the app */
@@ -309,11 +326,11 @@ async function loadVersion(){
 }
 function starter(){
   const b=binCount(),src=q=>cur.u?"":`<span class="src">${HOME.get(q).u.c}</span>`;
-  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${cur.u?cur.u.c:cur.topics.length>1?cur.topics.map(t=>t.c).join(", "):cur.topics[0].c+" whole topic"}</p><h1>${esc(title())}</h1></div>
+  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${cur.u?cur.u.c:cur.topics.length>1?cur.topics.map(t=>t.c).join(", "):S.bank==="ks3"?"whole year":cur.topics[0].c+" whole topic"}</p><h1>${esc(title())}</h1></div>
   <div class="acts">${tierSeg()}<button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs" aria-label="Restore binned questions">Restore ${b}</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
   (cards.length?`<div class="grid">${cards.map((c,i)=>`<div class="card${up[i]?" flip":""}" data-i="${i}"><div class="in" aria-hidden="true">
-  <div class="face front"><div class="n"><b>${i+1}</b>${src(c)}${c[2]?`<span class="htb">HT</span>`:""}</div><div class="tx">${esc(c[0])}</div></div>
-  <div class="face back"><div class="n"><b>Answer ${i+1}</b>${src(c)}</div><div class="tx">${esc(c[1])}</div></div></div>
+  <div class="face front"><div class="n"><b>${i+1}</b>${src(c)}${kind(c)}${c[2]?`<span class="htb">HT</span>`:""}</div>${text(c,0)}</div>
+  <div class="face back"><div class="n"><b>Answer ${i+1}</b>${src(c)}</div>${text(c,1)}</div></div>
   <button class="hit"></button><button class="tool grip" aria-label="Move card ${i+1}: drag, or use the arrow keys"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="2.200"/><circle cx="16" cy="5" r="2.200"/><circle cx="8" cy="12" r="2.200"/><circle cx="16" cy="12" r="2.200"/><circle cx="8" cy="19" r="2.200"/><circle cx="16" cy="19" r="2.200"/></svg>Drag</button><button class="tool bin" aria-label="Bin question ${i+1}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Bin</button></div>`).join("")}</div>`
   :`<div class="empty"><p>Every question here has been binned.</p></div>`);
   labels();fit();
@@ -335,9 +352,9 @@ function setSubj(v){S.subj=v;save();home();$("#tab-"+v).focus({preventScroll:tru
 /* ---------- settings ---------- */
 const dlg=$("#dlg");
 function settings(){
-  const L=[];for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c,b=(S.bin[id]||[]).length;if(b)L.push([id,`${k==="sep"?"Separate":"Combined"} ${t.s} ${u.c} ${u.t}`,b])}
+  const L=[];for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c,b=(S.bin[id]||[]).length;if(b)L.push([id,`${SHORT[k]} ${t.s} ${u.c} ${u.t}`,b])}
   dlg.innerHTML=`<div class="dt"><h2 id="dh">Settings</h2><button class="btn" id="dx">Close</button></div>
-  <h3>Course</h3>${courseSeg()}<h3>Tier</h3>${tierSeg()}
+  <h3>Course</h3>${courseSeg()}${S.bank==="ks3"?"":`<h3>Tier</h3>${tierSeg()}`}
   <h3>Appearance</h3>${seg("Look",[["","Match device"],["light","Light"],["dark","Dark"]],S.theme)}
   <h3>Binned questions</h3>${L.length?`<ul class="bl">${L.map(([id,n,b])=>`<li><span>${esc(n)}: ${b} binned</span><button class="lk" data-restore="${id}" aria-label="Restore ${esc(n)}">Restore</button></li>`).join("")}</ul>${L.length>1?`<button class="btn" data-restore="all">Restore all</button>`:""}`:"<p>None. Questions you bin while running a starter are listed here.</p>"}<p class="ver" data-ver hidden></p>`;showVersion();
   if(!dlg.open)dlg.showModal();

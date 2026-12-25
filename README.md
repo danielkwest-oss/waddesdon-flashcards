@@ -2,8 +2,7 @@
 
 Lesson-starter flashcards for AQA GCSE, six at a time.
 
-- Separate Sciences (8461, 8462, 8463): 1,188 questions in 104 subtopics
-- Combined Science: Trilogy (8464): 887 questions in 62 subtopics
+- Separate Sciences (8461, 8462, 8463), Combined Science: Trilogy (8464) and KS3 Science
 
 ## Editing a question
 
