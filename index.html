@@ -109,15 +109,29 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:14px}
 .lk{text-decoration:underline;text-underline-offset:3px;color:var(--brand);font-weight:700;padding:8px 0;min-height:40px}
 .lk:disabled{opacity:.6;cursor:default}
+.away #install{display:none}
+.whole{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 12px 12px;font-size:15px}
+.whole b{margin-right:4px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.src{font:400 14px "Open Sans","Segoe UI",sans-serif;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 12px;min-height:42px;font-size:15px;display:inline-flex;gap:7px;align-items:center}
+.chip b{color:var(--c)}.chip:hover{border-color:var(--c)}
+.chip[aria-pressed=true]{background:var(--s);border-color:var(--c);box-shadow:inset 0 -3px var(--c)}
+.chip em{font:700 13px/22px "Open Sans","Segoe UI",sans-serif;background:var(--brand);color:var(--on-brand);min-width:22px;border-radius:11px;text-align:center}
+.main2{font-size:20px;color:var(--c)}
+.grp{font-size:16px;margin:16px 0 8px}
+.count{font-weight:700;align-self:center;margin-right:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:230px;flex:none}}
-@media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.sw,.seg{width:100%}.seg button{padding:6px 6px;flex:1}.hb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabs button{font-size:16px;padding:10px 4px}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:0 10px;min-height:40px}main,main.wide{padding-left:12px;padding-right:12px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.sw,.seg{width:100%}.seg button{padding:6px 6px;flex:1}.hb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.chip span,.away .brand span{display:none}.tabs button{font-size:16px;padding:10px 4px}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:0 10px;min-height:40px}main,main.wide{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="hd"><img src="icon-192.png?v=2" alt=""><button class="brand" id="home">Waddesdon Science<br>Starter Flashcards</button>
+<header><div class="hd"><img src="icon-192.png?v=2" alt=""><button class="brand" id="home"><span>Waddesdon Science<br></span>Starter Flashcards</button>
 <button class="hb" id="install" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Install</span></button>
+<button class="hb" id="hp" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9.500V20h12V9.500"/></svg><span>Homepage</span></button>
 <button class="hb" id="fs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full page</span></button>
 <button class="hb" id="set"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Settings</span></button>
 <button class="hb" id="theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span>Dark mode</span></button></div></header>
@@ -139,30 +153,41 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const forTier=u=>S.tier==="Higher"?u.q:u.q.filter(q=>!q[2]);
-let cur=null,cards=[],up=[],picking=false,chosen=[],own=false;
+let cur=null,cards=[],up=[],picking=false,chosen=[],own=false,ptopic=null,list=[],viaHome=false;
+/* where each question lives: its subtopic, topic and saved name, so a starter can mix subtopics */
+const HOME=new Map();for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st)for(const q of u.q)HOME.set(q,{t,u,id:k+t.s[0]+u.c});
+const inTier=q=>S.tier==="Higher"||!q[2];
 
-/* address: #sep/P/4.2.1 opens a subtopic directly, so it can be linked from a lesson slide */
+/* addresses: #sep/P/4.2.1 opens a subtopic, #sep/P/4.2 a whole topic, and #sep/P/4.2/choose its question list.
+   They can all be linked from a lesson slide */
 function route(){
-  const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)$/);cur=null;picking=false;
-  if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2])for(const u of t.st)if(u.c===m[3])cur={t,u,id:m[1]+m[2]+m[3]};
-  if(cur){S.bank=m[1];S.subj=cur.t.s;S.open=m[2]+cur.t.c;save();deal([])}
+  const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)(\/choose)?$/);cur=null;picking=false;cards=[];up=[];chosen=[];own=false;
+  if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2]){if(t.c===m[3])cur={topics:[t],u:null};for(const u of t.st)if(u.c===m[3])cur={topics:[t],u}}
+  if(cur){const t=cur.topics[0];S.bank=m[1];S.subj=t.s;S.open=m[2]+t.c;save();if(m[4]){picking=viaHome=true;ptopic=t}else deal([])}
   render();scrollTo(0,0);if(ready)applyUpdate();
 }
-const binned=()=>S.bin[cur.id]||[];
+const scope=()=>cur.u?[cur.u]:cur.topics.flatMap(t=>t.st);
+const idOf=u=>HOME.get(u.q[0]).id;
+const isBinned=q=>{const h=HOME.get(q);return (S.bin[h.id]||[]).includes(q[0])};
+const binCount=()=>scope().reduce((n,u)=>n+(S.bin[idOf(u)]||[]).length,0);
+function unbin(q){const h=HOME.get(q),left=(S.bin[h.id]||[]).filter(x=>x!==q[0]);if(left.length)S.bin[h.id]=left;else delete S.bin[h.id]}
 /* choosing your own questions: chosen holds them in the order they were ticked */
 function picker(){
-  const {t,u}=cur,b=binned();
-  app.innerHTML=`<div class="bar pbar"><div><p class="crumb">${NAMES[S.bank]} · ${S.tier} · ${u.c} ${esc(u.t)}</p><h1>Choose up to six questions</h1></div>
-  <div class="acts"><button class="btn" id="px">Cancel</button><button class="btn" id="pc">Clear</button><button class="btn pri" id="pg"></button></div></div>
-  <div class="picks">${forTier(u).map((q,i)=>`<label class="pick"><input type="checkbox" data-q="${i}"><i aria-hidden="true"></i><span>${esc(q[0])}</span>${q[2]?`<span class="htb tag">HT</span>`:""}${b.includes(q[0])?`<small class="tag">Binned</small>`:""}</label>`).join("")}</div>`;
+  const one=cur.u,t=one?cur.topics[0]:ptopic,groups=one?[one]:t.st;list=groups.flatMap(forTier);
+  const row=q=>`<label class="pick"><input type="checkbox" data-q="${list.indexOf(q)}"><i aria-hidden="true"></i><span>${esc(q[0])}</span>${q[2]?`<span class="htb tag">HT</span>`:""}${isBinned(q)?`<small class="tag">Binned</small>`:""}</label>`;
+  app.innerHTML=`<div class="bar pbar"><div><p class="crumb">${NAMES[S.bank]} · ${one?S.tier+" · "+one.c+" "+esc(one.t):t.s+" · "+S.tier}</p><h1>Choose up to six questions</h1></div>
+  <div class="acts"><span class="count" id="pn"></span><button class="btn" id="px">Cancel</button><button class="btn" id="pc">Clear</button><button class="btn pri" id="pg"></button></div></div>`+
+  (one?"":`<div class="chips" role="group" aria-label="Topic">${BANKS[S.bank].filter(x=>x.s===t.s).map(x=>`<button class="chip" data-chip="${x.c}" aria-pressed="${x===t}" aria-label="${x.c} ${esc(x.t)}"><b>${x.c}</b><span>${esc(x.t)}</span><em hidden></em></button>`).join("")}</div><h2 class="main2">${t.c} ${esc(t.t)}</h2>`)+
+  groups.map(u=>(one?"":`<h3 class="grp">${u.c} ${esc(u.t)}</h3>`)+`<div class="picks">${forTier(u).map(row).join("")}</div>`).join("");
   ticks();
 }
-function ticks(){const n=chosen.length,Q=forTier(cur.u);
-  document.querySelectorAll("[data-q]").forEach(x=>{const k=chosen.indexOf(Q[x.dataset.q]);x.checked=k>-1;x.disabled=k<0&&n>5;x.nextElementSibling.textContent=k<0?"":k+1});
-  $("#pg").textContent=n?`Show ${n} question${n>1?"s":""}`:"Show questions";$("#pg").disabled=$("#pc").disabled=!n}
-app.addEventListener("change",e=>{if(!e.target.dataset.q)return;const q=forTier(cur.u)[e.target.dataset.q];
+function ticks(){const n=chosen.length;
+  document.querySelectorAll("[data-q]").forEach(x=>{const k=chosen.indexOf(list[x.dataset.q]);x.checked=k>-1;x.disabled=k<0&&n>5;x.nextElementSibling.textContent=k<0?"":k+1});
+  document.querySelectorAll("[data-chip]").forEach(x=>{const c=chosen.filter(q=>HOME.get(q).t.c===x.dataset.chip).length,e=x.querySelector("em");e.hidden=!c;e.textContent=c});
+  $("#pn").textContent=n+" of 6 chosen";$("#pg").textContent=n?`Show ${n} question${n>1?"s":""}`:"Show questions";$("#pg").disabled=$("#pc").disabled=!n}
+app.addEventListener("change",e=>{if(!e.target.dataset.q)return;const q=list[e.target.dataset.q];
   chosen=e.target.checked?chosen.concat([q]).slice(0,6):chosen.filter(x=>x!==q);ticks();$("#say").textContent=chosen.length+" of 6 chosen"});
-const pool=()=>{const b=binned();return forTier(cur.u).filter(q=>!b.includes(q[0]))};
+const pool=()=>scope().flatMap(forTier).filter(q=>!isBinned(q));
 function deal(avoid){const p=pool(),fresh=mix(p.filter(q=>!avoid.includes(q))),old=mix(p.filter(q=>avoid.includes(q)));
   cards=fresh.concat(old).slice(0,6);up=cards.map(()=>false);own=false}
 
@@ -221,7 +246,9 @@ function applyUpdate(asked){
   location.reload();
 }
 
-function render(){document.title=(cur?cur.u.t+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.t.s:"home";cur?starter():home()}
+const title=()=>cur.u?cur.u.t:cur.topics.length>1?`Mixed ${cur.topics[0].s}`:cur.topics[0].t;
+function render(){document.title=(cur?title()+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.topics[0].s:"home";
+  $("#hp").hidden=!cur;document.body.classList.toggle("away",!!cur);cur?picking?picker():starter():home()}
 const seg=(name,opts,val)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div>`;
 const tierSeg=()=>seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier);
 const courseSeg=()=>seg("Course",[["comb","Combined Science"],["sep","Separate sciences"]],S.bank);
@@ -232,21 +259,21 @@ function home(){
   <p class="lede">Pick a subtopic to get six questions on the board. Bin any you haven’t taught yet and another takes its place.</p>
   <div class="tabs" role="tablist" aria-label="Subject">${SUBJ.map(x=>`<button role="tab" class="${x}" data-subj="${x}" id="tab-${x}" aria-controls="panel" aria-selected="${x===s}" tabindex="${x===s?0:-1}">${x}</button>`).join("")}</div>`+
   `<section class="subj ${s}" role="tabpanel" id="panel" aria-labelledby="tab-${s}">`+B.filter(t=>t.s===s).map(t=>{const k=s[0]+t.c;
-    return `<details data-k="${k}"${S.open===k?" open":""}><summary><b>${t.c}</b>${esc(t.t)}<span>${t.st.length} subtopic${t.st.length>1?"s":""}</span></summary><div class="subs">`+
+    return `<details data-k="${k}"${S.open===k?" open":""}><summary><b>${t.c}</b>${esc(t.t)}<span>${t.st.length} subtopic${t.st.length>1?"s":""}</span></summary><div class="whole"><b>Whole topic</b><a class="btn" href="#${S.bank}/${s[0]}/${t.c}">Random six</a><a class="btn" href="#${S.bank}/${s[0]}/${t.c}/choose">Choose questions</a></div><div class="subs">`+
     t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="#${S.bank}/${s[0]}/${u.c}">${esc(u.t)}<small>${u.c} · ${forTier(u).length} questions ${h?`<span class="htb">${h} HT</span>`:""}</small></a>`}).join("")+`</div></details>`}).join("")+`</section>`+
   `<p class="foot">${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics across the three subjects, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Your settings and binned questions are saved on this device only.</p>`+
   (HOSTED?`<div class="links"><button class="lk" id="cu">Check for updates</button><button class="lk" id="wn">What’s new</button><span id="cs" role="status"></span></div>`:"");
   showNews();
 }
 function starter(){
-  const {t,u}=cur,b=binned().length;
-  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${u.c}</p><h1>${esc(u.t)}</h1></div>
-  <div class="acts">${tierSeg()}<button class="btn" id="bk">All topics</button><button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs" aria-label="Restore binned questions">Restore ${b}</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
+  const b=binCount(),src=q=>cur.u?"":`<span class="src">${HOME.get(q).u.c}</span>`;
+  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${cur.u?cur.u.c:cur.topics.length>1?cur.topics.map(t=>t.c).join(", "):cur.topics[0].c+" whole topic"}</p><h1>${esc(title())}</h1></div>
+  <div class="acts">${tierSeg()}<button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs" aria-label="Restore binned questions">Restore ${b}</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
   (cards.length?`<div class="grid">${cards.map((c,i)=>`<div class="card${up[i]?" flip":""}" data-i="${i}"><div class="in" aria-hidden="true">
-  <div class="face front"><div class="n">Q${i+1}${c[2]?`<span class="htb">HT</span>`:""}</div><div class="tx">${esc(c[0])}</div></div>
-  <div class="face back"><div class="n">A${i+1}</div><div class="tx">${esc(c[1])}</div></div></div>
+  <div class="face front"><div class="n">Q${i+1}${src(c)}${c[2]?`<span class="htb">HT</span>`:""}</div><div class="tx">${esc(c[0])}</div></div>
+  <div class="face back"><div class="n">A${i+1}${src(c)}</div><div class="tx">${esc(c[1])}</div></div></div>
   <button class="hit"></button><button class="tool grip" aria-label="Move card ${i+1}: drag, or use the arrow keys">⠿ Drag</button><button class="tool bin" aria-label="Bin question ${i+1}">Bin</button></div>`).join("")}</div>`
-  :`<div class="empty"><p>Every question in this subtopic has been binned.</p></div>`);
+  :`<div class="empty"><p>Every question here has been binned.</p></div>`);
   labels();fit();
 }
 function labels(){document.querySelectorAll(".card").forEach((el,i)=>{el.classList.toggle("flip",up[i]);
@@ -259,8 +286,8 @@ function swap(a,b){[cards[a],cards[b]]=[cards[b],cards[a]];[up[a],up[b]]=[up[b],
 
 function setCourse(v){if(v===S.bank)return;S.bank=v;S.open="";save();if(cur)location.hash="";else home()}
 function setTier(v){if(v===S.tier)return;S.tier=v;save();if(!cur)return home();
-  if(picking){chosen=chosen.filter(q=>forTier(cur.u).includes(q));return picker()}
-  if(!own||cards.some(q=>!forTier(cur.u).includes(q)))deal([]);starter()}
+  if(picking){chosen=chosen.filter(inTier);return picker()}
+  if(!own||cards.some(q=>!inTier(q)))deal([]);starter()}
 function setSubj(v){S.subj=v;save();home();$("#tab-"+v).focus({preventScroll:true})}
 
 /* ---------- settings ---------- */
@@ -294,18 +321,19 @@ app.addEventListener("click",e=>{
   else if(x.dataset.course){setCourse(x.dataset.course);$(`[data-course=${S.bank}]`).focus()}
   else if(x.dataset.tier){setTier(x.dataset.tier);$(`[data-tier=${S.tier}]`).focus()}
   else if(x.dataset.subj)setSubj(x.dataset.subj);
-  else if(x.id==="bk")location.hash="";
-  else if(x.id==="ch"){picking=true;chosen=own?cards.slice():[];picker();scrollTo(0,0);$("#px").focus()}
-  else if(x.id==="px"){picking=false;starter();$("#ch").focus()}
+  else if(x.id==="ch"){picking=true;viaHome=false;chosen=own?cards.slice():[];ptopic=own&&cards.length?HOME.get(cards[0]).t:cur.topics[0];picker();scrollTo(0,0);$("#px").focus()}
+  else if(x.dataset.chip){ptopic=BANKS[S.bank].find(t=>t.s===ptopic.s&&t.c===x.dataset.chip);picker();scrollTo(0,0);$(`[data-chip="${ptopic.c}"]`).focus()}
+  else if(x.id==="px"){if(viaHome)location.hash="";else{picking=false;starter();$("#ch").focus()}}
   else if(x.id==="pc"){chosen=[];ticks();$("#px").focus()}
-  else if(x.id==="pg"){picking=false;cards=chosen.slice();up=cards.map(()=>false);own=true;
-    const left=binned().filter(t=>!cards.some(q=>q[0]===t));if(left.length)S.bin[cur.id]=left;else delete S.bin[cur.id];save();starter();scrollTo(0,0);$("#ch").focus()}
+  else if(x.id==="pg"){picking=false;cards=chosen.slice();up=cards.map(()=>false);own=true;cards.forEach(unbin);save();
+    if(!cur.u){const T=BANKS[S.bank].filter(t=>cards.some(q=>HOME.get(q).t===t));cur={topics:T,u:null};history.replaceState(null,"",`#${S.bank}/${T[0].s[0]}/${T[0].c}`)}
+    render();scrollTo(0,0);$("#ch").focus()}
   else if(x.id==="sh"){deal(cards);starter();$("#sh").focus()}
   else if(x.id==="rv"){up=up.map((_,k,a)=>!a.every(Boolean));labels()}
-  else if(x.id==="rs"){delete S.bin[cur.id];save();deal([]);starter()}
+  else if(x.id==="rs"){scope().forEach(u=>delete S.bin[idOf(u)]);save();deal([]);starter()}
   else if(x.classList.contains("hit")){up[i]=!up[i];labels();$("#say").textContent=up[i]?cards[i][1]:""}
   else if(x.classList.contains("bin")){
-    S.bin[cur.id]=binned().concat(cards[i][0]);save();
+    const h=HOME.get(cards[i]);S.bin[h.id]=(S.bin[h.id]||[]).concat(cards[i][0]);save();
     const next=mix(pool().filter(q=>!cards.includes(q)))[0];
     if(next){cards[i]=next;up[i]=false}else{cards.splice(i,1);up.splice(i,1)}
     starter();const f=document.querySelectorAll(".bin")[i];if(f)f.focus()}
@@ -329,7 +357,7 @@ addEventListener("pointerup",()=>drop(true));addEventListener("pointercancel",()
 const dark=()=>S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
 function theme(){document.documentElement.dataset.theme=dark()?"dark":"light";$("#theme span").textContent=dark()?"Light mode":"Dark mode"}
 $("#theme").onclick=()=>{S.theme=dark()?"light":"dark";save();theme()};
-$("#home").onclick=()=>{location.hash=""};
+$("#home").onclick=$("#hp").onclick=()=>{location.hash=""};
 $("#fs").hidden=!document.documentElement.requestFullscreen;
 $("#fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.addEventListener("fullscreenchange",()=>{$("#fs span").textContent=document.fullscreenElement?"Exit full page":"Full page";cur&&fit()});

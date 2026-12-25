@@ -19,3 +19,4 @@ on the home page, after the app updates. Question edits are listed automatically
 ## Linking straight to a subtopic
 
 Open the subtopic and copy the address, for example `#sep/P/4.2.1`. It can go on a lesson slide.
+`#sep/P/4.2` opens a random six from a whole topic, and `#sep/P/4.2/choose` opens its question list.
