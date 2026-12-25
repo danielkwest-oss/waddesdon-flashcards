@@ -2,7 +2,7 @@
   "name": "Waddesdon Science: Starter Flashcards",
   "short_name": "Science Cards",
   "description": "Starter flashcards for AQA GCSE Separate Sciences and Combined Science: Trilogy.",
-  "id": "./",
+  "id": "/waddesdon-flashcards/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
