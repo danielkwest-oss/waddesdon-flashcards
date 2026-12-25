@@ -1,0 +1,20 @@
+{
+  "name": "Waddesdon Science: Starter Flashcards",
+  "short_name": "Science Cards",
+  "description": "Starter flashcards for AQA GCSE Separate Sciences and Combined Science: Trilogy.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1F4D3A",
+  "theme_color": "#1F4D3A",
+  "lang": "en-GB",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

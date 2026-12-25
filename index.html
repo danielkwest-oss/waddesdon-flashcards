@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waddesdon Science · Starter Flashcards</title>
+<meta name="description" content="Starter flashcards for AQA GCSE Separate Sciences and Combined Science: Trilogy. Six at a time, ready to project.">
+<meta name="theme-color" content="#1F4D3A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(Poppins-600.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(Poppins-700.woff2) format("woff2")}
+@font-face{font-family:"Open Sans";font-weight:400;font-display:swap;src:url(OpenSans-400.woff2) format("woff2")}
+@font-face{font-family:"Open Sans";font-weight:700;font-display:swap;src:url(OpenSans-700.woff2) format("woff2")}
+:root{--bg:#F6F5F1;--panel:#fff;--ink:#232323;--ink2:#585858;--line:#E0DDD3;--soft:#EEECE5;--brand:#1F4D3A;--on-brand:#fff;--gold:#C9A54A;--ht:#7A1F2B;
+ --bio:#1F7A52;--bio-soft:#EAF4EE;--chem:#7A5A12;--chem-soft:#F9F2DF;--phys:#A8361F;--phys-soft:#FAECE7;color-scheme:light}
+[data-theme=dark]{--bg:#0E1813;--panel:#15231C;--ink:#ECF1EE;--ink2:#B2C2B9;--line:#2A3D33;--soft:#1C2D25;--brand:#86CDA8;--on-brand:#0E1813;--ht:#A33A48;
+ --bio:#6BD39A;--bio-soft:#17301F;--chem:#E3C26F;--chem-soft:#332C17;--phys:#F2937C;--phys-soft:#3A2019;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:Poppins,"Segoe UI",sans-serif;line-height:1.2}
+header{background:#1F4D3A;color:#fff;border-bottom:4px solid #C9A54A}
+.hd{max-width:1500px;margin:auto;padding:8px 20px;display:flex;align-items:center;gap:12px}
+.hd img{width:36px;height:36px;border-radius:8px}
+.brand{font-family:Poppins,"Segoe UI",sans-serif;font-weight:600;font-size:17px;margin-right:auto;line-height:1.2;text-align:left;padding:0}
+.hb{border:1px solid #ffffff66;border-radius:4px;padding:6px 12px;font-size:14px;min-height:36px}
+.hb:hover{background:#ffffff1f}
+main{max-width:1000px;margin:auto;padding:28px 20px 48px}
+main.wide{max-width:1500px;padding-top:14px;padding-bottom:16px}
+.home h1{font-size:32px;margin-bottom:6px}
+.lede{color:var(--ink2);max-width:62ch}
+.opts{display:flex;flex-wrap:wrap;gap:24px;margin:22px 0 28px}
+fieldset{border:0;padding:0;min-width:0}
+legend{font-weight:700;font-size:14px;padding:0;margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--brand);border-radius:4px;overflow:hidden}
+.seg button{padding:9px 18px;font-weight:700;font-size:15px;min-height:44px}
+.seg button+button{border-left:1px solid var(--brand)}
+.seg [aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+.subj{margin-bottom:26px}
+.subj h2{font-size:20px;margin-bottom:8px;color:var(--c)}
+.Biology{--c:var(--bio);--s:var(--bio-soft)}.Chemistry{--c:var(--chem);--s:var(--chem-soft)}.Physics{--c:var(--phys);--s:var(--phys-soft)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:4px;margin-bottom:6px}
+summary{padding:12px 16px;font-weight:700;cursor:pointer;display:flex;gap:10px;list-style:none;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary b{color:var(--c);min-width:2.4em}
+summary span{margin-left:auto;font-weight:400;font-size:13px;color:var(--ink2);white-space:nowrap}
+summary span::after{content:" ▾"}details[open] summary span::after{content:" ▴"}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;padding:0 12px 12px}
+.sub{display:block;background:var(--s);border-radius:4px;padding:10px 14px;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid transparent}
+.sub:hover{border-color:var(--c)}
+.sub small{display:block;font-weight:400;color:var(--ink2);font-size:13px}
+.htb{background:var(--ht);color:#fff;font-size:12px;font-weight:700;border-radius:3px;padding:2px 7px}
+.foot{color:var(--ink2);font-size:13px;margin-top:28px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar h1{font-size:clamp(21px,2vw,32px)}
+.crumb{font-size:14px;color:var(--ink2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--brand);border-radius:4px;padding:8px 16px;font-weight:700;font-size:15px;min-height:44px;color:var(--brand)}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--brand);color:var(--on-brand)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max(210px,calc((100vh - 200px)/2));gap:14px}
+.full .grid{grid-auto-rows:max(210px,calc((100vh - 140px)/2))}
+.full header{display:none}
+.card{position:relative;perspective:1600px;user-select:none;-webkit-user-select:none}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s}
+.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:4px;padding:12px 20px 46px;display:flex;flex-direction:column;overflow:hidden}
+.back{transform:rotateY(180deg);background:var(--s)}
+.n{font-family:Poppins,"Segoe UI",sans-serif;font-weight:700;color:var(--c);font-size:18px;display:flex;gap:10px;align-items:center;min-height:32px}
+.tx{flex:1;display:flex;align-items:center;font-size:clamp(17px,1.75vw,34px);line-height:1.32;overflow-wrap:break-word}
+.front .tx{font-family:Poppins,"Segoe UI",sans-serif;font-weight:600}
+.hit{position:absolute;inset:0;width:100%;border-radius:4px}
+.tool{position:absolute;z-index:2;color:var(--ink2);font-size:14px;padding:6px 12px;min-height:36px;border-radius:4px}
+.tool:hover{background:var(--soft);color:var(--ink)}
+.grip{top:10px;right:8px;touch-action:none;cursor:grab}
+.bin{bottom:6px;right:8px}
+.drag{z-index:9;pointer-events:none;opacity:.88}
+.over .face{outline:3px dashed var(--gold);outline-offset:-3px}
+.empty{padding:60px 20px;text-align:center;background:var(--panel);border:1px dashed var(--line)}
+.empty p{margin-bottom:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.opts{gap:16px}.seg{display:flex}.seg button{padding:9px 10px;flex:1}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:6px 9px}main,main.wide{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.in{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="hd"><img src="icon-192.png" alt=""><button class="brand" id="home">Waddesdon Science<br>Starter Flashcards</button>
+<button class="hb" id="install" hidden>Install</button><button class="hb" id="theme"></button><button class="hb" id="fs">Full screen</button></div></header>
+<main id="app"></main><div class="sr" aria-live="polite" id="say"></div>
+<script src="questions.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),app=$("#app"),KEY="wadd-cards";
+const NAMES={sep:"Separate Sciences",comb:"Combined Science: Trilogy"};
+const SPEC={sep:"Biology 8461, Chemistry 8462 and Physics 8463",comb:"8464"};
+let S={bank:"sep",tier:"Higher",open:"",bin:{},theme:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const forTier=u=>S.tier==="Higher"?u.q:u.q.filter(q=>!q[2]);
+let cur=null,cards=[],up=[];
+
+/* address: #sep/P/4.2.1 opens a subtopic directly, so it can be linked from a lesson slide */
+function route(){
+  const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)$/);cur=null;
+  if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2])for(const u of t.st)if(u.c===m[3])cur={t,u,id:m[1]+m[2]+m[3]};
+  if(cur){S.bank=m[1];S.open=m[2]+cur.t.c;save();deal([])}
+  render();scrollTo(0,0);
+}
+const binned=()=>S.bin[cur.id]||[];
+const pool=()=>{const b=binned();return forTier(cur.u).filter(q=>!b.includes(q[0]))};
+function deal(avoid){const p=pool(),fresh=mix(p.filter(q=>!avoid.includes(q))),old=mix(p.filter(q=>avoid.includes(q)));
+  cards=fresh.concat(old).slice(0,6);up=cards.map(()=>false)}
+
+function render(){document.title=(cur?cur.u.t+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.t.s:"home";cur?starter():home()}
+const seg=(name,opts,val)=>`<fieldset><legend>${name}</legend><div class="seg">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div></fieldset>`;
+function home(){
+  const B=BANKS[S.bank],subs=B.flatMap(t=>t.st),n=subs.reduce((a,u)=>a+forTier(u).length,0);
+  app.innerHTML=`<h1>Choose a starter</h1><p class="lede">Pick a subtopic to get six questions on the board. Bin any you haven’t taught yet and another takes its place.</p>
+  <div class="opts">${seg("Course",[["sep","Separate"],["comb","Combined"]],S.bank)}${seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier)}</div>`+
+  ["Biology","Chemistry","Physics"].map(s=>`<section class="subj ${s}"><h2>${s}</h2>`+B.filter(t=>t.s===s).map(t=>{const k=s[0]+t.c;
+    return `<details data-k="${k}"${S.open===k?" open":""}><summary><b>${t.c}</b>${esc(t.t)}<span>${t.st.length} subtopic${t.st.length>1?"s":""}</span></summary><div class="subs">`+
+    t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="#${S.bank}/${s[0]}/${u.c}">${esc(u.t)}<small>${u.c} · ${forTier(u).length} questions ${h?`<span class="htb">${h} HT</span>`:""}</small></a>`}).join("")+`</div></details>`}).join("")+`</section>`).join("")+
+  `<p class="foot">${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Your settings and binned questions are saved on this device only.</p>`;
+}
+function starter(){
+  const {t,u}=cur,b=binned().length;
+  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${S.tier} · ${u.c}</p><h1>${esc(u.t)}</h1></div>
+  <div class="acts"><button class="btn" id="bk">All topics</button>${b?`<button class="btn" id="rs">Restore ${b} binned</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
+  (cards.length?`<div class="grid">${cards.map((c,i)=>`<div class="card${up[i]?" flip":""}" data-i="${i}"><div class="in" aria-hidden="true">
+  <div class="face front"><div class="n">Q${i+1}${c[2]?`<span class="htb">HT</span>`:""}</div><div class="tx">${esc(c[0])}</div></div>
+  <div class="face back"><div class="n">A${i+1}</div><div class="tx">${esc(c[1])}</div></div></div>
+  <button class="hit"></button><button class="tool grip" aria-label="Move card ${i+1}: drag, or use the arrow keys">⠿ Drag</button><button class="tool bin" aria-label="Bin question ${i+1}">Bin</button></div>`).join("")}</div>`
+  :`<div class="empty"><p>Every question in this subtopic has been binned.</p></div>`);
+  labels();fit();
+}
+function labels(){document.querySelectorAll(".card").forEach((el,i)=>{el.classList.toggle("flip",up[i]);
+  el.querySelector(".hit").setAttribute("aria-label",up[i]?`Answer ${i+1}: ${cards[i][1]}`:`Question ${i+1}: ${cards[i][0]} Show answer`)});
+  if($("#rv"))$("#rv").textContent=up.every(Boolean)?"Hide answers":"Reveal all"}
+/* shrink any text that would spill out of its card */
+function fit(){document.querySelectorAll(".tx").forEach(x=>{x.style.fontSize="";const f=x.parentNode;let s=parseFloat(getComputedStyle(x).fontSize);
+  while(s>13&&(f.scrollHeight>f.clientHeight+1||f.scrollWidth>f.clientWidth+1))x.style.fontSize=--s+"px"})}
+function swap(a,b){[cards[a],cards[b]]=[cards[b],cards[a]];[up[a],up[b]]=[up[b],up[a]];starter()}
+
+let drag=null,quiet=false;
+app.addEventListener("click",e=>{
+  if(quiet){quiet=false;e.preventDefault();return}
+  const x=e.target.closest("button");if(!x)return;const card=x.closest(".card"),i=card?+card.dataset.i:0;
+  if(x.dataset.course){S.bank=x.dataset.course;S.open="";save();home();$(`[data-course=${S.bank}]`).focus()}
+  else if(x.dataset.tier){S.tier=x.dataset.tier;save();home();$(`[data-tier=${S.tier}]`).focus()}
+  else if(x.id==="bk")location.hash="";
+  else if(x.id==="sh"){deal(cards);starter();$("#sh").focus()}
+  else if(x.id==="rv"){up=up.map((_,k,a)=>!a.every(Boolean));labels()}
+  else if(x.id==="rs"){delete S.bin[cur.id];save();deal([]);starter()}
+  else if(x.classList.contains("hit")){up[i]=!up[i];labels();$("#say").textContent=up[i]?cards[i][1]:""}
+  else if(x.classList.contains("bin")){
+    S.bin[cur.id]=binned().concat(cards[i][0]);save();
+    const next=mix(pool().filter(q=>!cards.includes(q)))[0];
+    if(next){cards[i]=next;up[i]=false}else{cards.splice(i,1);up.splice(i,1)}
+    starter();const f=document.querySelectorAll(".bin")[i];if(f)f.focus()}
+});
+app.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  if(e.target.open){S.open=k;document.querySelectorAll("details[open]").forEach(d=>{if(d!==e.target)d.open=false})}else if(S.open===k)S.open="";save()},true);
+app.addEventListener("keydown",e=>{if(!e.target.classList.contains("grip"))return;
+  const i=+e.target.closest(".card").dataset.i,j=i+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key]||0);
+  if(j!==i&&cards[j]){e.preventDefault();swap(i,j);document.querySelectorAll(".grip")[j].focus()}});
+app.addEventListener("pointerdown",e=>{quiet=false;const c=e.target.closest(".card");if(!c||e.button||e.target.closest(".bin"))return;
+  if(e.pointerType!=="mouse"&&!e.target.closest(".grip"))return;drag={c,x:e.clientX,y:e.clientY,on:false,to:null}});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on&&Math.hypot(dx,dy)<8)return;drag.on=true;drag.c.classList.add("drag");drag.c.style.transform=`translate(${dx}px,${dy}px)`;
+  const h=document.elementFromPoint(e.clientX,e.clientY),t=h&&h.closest(".card");if(t!==drag.to){drag.to&&drag.to.classList.remove("over");drag.to=t;t&&t.classList.add("over")}});
+const drop=ok=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;quiet=true;setTimeout(()=>quiet=false,50);
+  d.c.classList.remove("drag");d.c.style.transform="";if(d.to)d.to.classList.remove("over");if(ok&&d.to&&d.to!==d.c)swap(+d.c.dataset.i,+d.to.dataset.i)};
+addEventListener("pointerup",()=>drop(true));addEventListener("pointercancel",()=>drop(false));
+
+const dark=()=>S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+function theme(){document.documentElement.dataset.theme=dark()?"dark":"light";$("#theme").textContent=dark()?"Light":"Dark"}
+$("#theme").onclick=()=>{S.theme=dark()?"light":"dark";save();theme()};
+$("#home").onclick=()=>{location.hash=""};
+$("#fs").hidden=!document.documentElement.requestFullscreen;
+$("#fs").onclick=()=>document.documentElement.requestFullscreen();
+document.addEventListener("fullscreenchange",()=>{document.body.classList.toggle("full",!!document.fullscreenElement);cur&&fit()});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>cur&&fit(),120)});
+let ask=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("#install").hidden=false});
+$("#install").onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("#install").hidden=true};
+addEventListener("appinstalled",()=>{$("#install").hidden=true});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+addEventListener("hashchange",route);theme();route();document.fonts&&document.fonts.ready.then(()=>cur&&fit());
+</script>
+</body>
+</html>
