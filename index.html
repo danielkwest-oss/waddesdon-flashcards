@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-32.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
-<style>
+<style id="css">
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(Poppins-600.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(Poppins-700.woff2) format("woff2")}
 @font-face{font-family:"Open Sans";font-weight:400;font-display:swap;src:url(OpenSans-400.woff2) format("woff2")}
@@ -95,6 +95,13 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 .pick .tag{margin-left:auto;flex:none}
 .pbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .btn:disabled{opacity:.45;cursor:default}
+.news{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:4px;padding:16px 20px;margin-bottom:22px}
+.news h2{font-size:19px;margin-bottom:6px}
+.news h3{font-size:14px;margin:10px 0 2px;color:var(--ink2)}
+.news ul{padding-left:20px;margin-bottom:12px}
+.links{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:14px}
+.lk{text-decoration:underline;text-underline-offset:3px;color:var(--brand);font-weight:700;padding:8px 0;min-height:40px}
+.lk:disabled{opacity:.6;cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px}}
 @media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.opts{gap:16px}.seg{display:flex}.seg button{padding:9px 10px;flex:1}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:6px 9px}main,main.wide{padding-left:12px;padding-right:12px}}
@@ -106,13 +113,14 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 <button class="hb" id="install" hidden>Install</button><button class="hb" id="theme"></button><button class="hb" id="fs">Full screen</button></div></header>
 <main id="app"></main><div class="sr" aria-live="polite" id="say"></div>
 <script src="questions.js"></script>
-<script>
+<script id="main">
 "use strict";
 const $=s=>document.querySelector(s),app=$("#app"),KEY="wadd-cards";
 const NAMES={sep:"Separate Sciences",comb:"Combined Science: Trilogy"};
 const SPEC={sep:"Biology 8461, Chemistry 8462 and Physics 8463",comb:"8464"};
 let S={bank:"sep",tier:"Higher",open:"",bin:{},theme:""};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let isNew=true;
+try{const x=localStorage.getItem(KEY);if(x){isNew=false;Object.assign(S,JSON.parse(x))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -124,7 +132,7 @@ function route(){
   const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)$/);cur=null;picking=false;
   if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2])for(const u of t.st)if(u.c===m[3])cur={t,u,id:m[1]+m[2]+m[3]};
   if(cur){S.bank=m[1];S.open=m[2]+cur.t.c;save();deal([])}
-  render();scrollTo(0,0);
+  render();scrollTo(0,0);if(ready)applyUpdate();
 }
 const binned=()=>S.bin[cur.id]||[];
 /* choosing your own questions: chosen holds them in the order they were ticked */
@@ -144,16 +152,72 @@ const pool=()=>{const b=binned();return forTier(cur.u).filter(q=>!b.includes(q[0
 function deal(avoid){const p=pool(),fresh=mix(p.filter(q=>!avoid.includes(q))),old=mix(p.filter(q=>avoid.includes(q)));
   cards=fresh.concat(old).slice(0,6);up=cards.map(()=>false);own=false}
 
+/* ---------- updates ----------
+   The app compares itself with the copy on GitHub when it opens, when you come back to it, and every 30 minutes.
+   A new version loads by itself, but never while question cards are on screen: it waits for the home page.
+   whatsnew.json holds the notes. Changed questions are spotted by comparing a short code for each subtopic. */
+const HOSTED=location.protocol.startsWith("http");
+let LOG=[],changed=[],newsOpen=false,ready=false,checking=false,lastCheck=0;
+const code=x=>{let h=5381;for(const c of JSON.stringify(x))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
+const codes=()=>{const o={};for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st)o[k+t.s[0]+u.c]=code(u);return o};
+const latest=()=>LOG.reduce((m,e)=>Math.max(m,e.id),0);
+function markSeen(){S.seen=Math.max(S.seen||0,latest());S.codes=codes();changed=[];save()}
+async function loadNews(){
+  try{LOG=(await(await fetch("whatsnew.json")).json()).sort((a,b)=>b.id-a.id)}catch(e){}
+  if(isNew){isNew=false;markSeen()}
+  else if(!S.codes){S.codes=codes();save()}
+  const now=codes();changed=[];
+  for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c;if(S.codes[id]!==now[id])changed.push(`${k==="sep"?"Separate":"Combined"} ${t.s} ${u.c} ${u.t}`)}
+  showNews();
+}
+function showNews(){
+  const box=$("#news");if(!box)return;
+  const fresh=LOG.filter(e=>e.id>(S.seen||0)),list=newsOpen?LOG.slice(0,8):fresh;
+  box.hidden=!newsOpen&&!fresh.length&&!changed.length;if(box.hidden){box.innerHTML="";box.className="";return}
+  box.className="news";
+  const ul=a=>`<ul>${a.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`;
+  box.innerHTML=`<h2>What’s new</h2>`+(changed.length?`<h3>Questions updated</h3>`+ul(changed.slice(0,8).concat(changed.length>8?[`and ${changed.length-8} more subtopics`]:[])):"")+
+   list.map(e=>`<h3>${esc(e.date)}</h3>`+ul(e.notes)).join("")+(list.length||changed.length?"":"<p>No notes could be loaded. Try again when you’re online.</p>")+`<button class="btn" id="nk">${newsOpen?"Close":"Got it"}</button>`;
+}
+const status=t=>{const e=$("#cs");if(e)e.textContent=t};
+async function check(asked){
+  if(!HOSTED||checking)return;checking=true;lastCheck=Date.now();
+  if(asked){status("Checking…");$("#cu").disabled=true}
+  let msg="You have the latest version.";
+  try{
+    const get=async f=>{const res=await fetch(f+"?fresh="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!res.ok)throw 0;return res};
+    const files=["./","questions.js","whatsnew.json"],got=await Promise.all(files.map(get)),txt=await Promise.all(got.map(x=>x.clone().text()));
+    const doc=new DOMParser().parseFromString(txt[0],"text/html"),same=id=>doc.getElementById(id)&&doc.getElementById(id).textContent===document.getElementById(id).textContent;
+    if(!doc.getElementById("main"))throw 0;
+    const w={};new Function("window",txt[1])(w);
+    if(!same("main")||!same("css")||JSON.stringify(w.BANKS)!==JSON.stringify(BANKS)){
+      const k=(await caches.keys()).filter(n=>n.startsWith("wadd-cards-")).pop();
+      if(k){const c=await caches.open(k);await Promise.all(files.map((f,i)=>c.put(f,got[i])))}
+      ready=true;msg="Updating…";
+    }else{LOG=JSON.parse(txt[2]).sort((a,b)=>b.id-a.id);showNews()}
+  }catch(e){msg="Couldn’t check. Make sure you’re online and try again."}
+  checking=false;
+  if(asked){status(msg);const b=$("#cu");if(b)b.disabled=false}
+  if(ready)applyUpdate(asked);
+}
+function applyUpdate(asked){
+  if(cur)return;
+  let last=0;try{last=+sessionStorage.getItem("wadd-cards-upd")||0;if(!asked&&Date.now()-last<60000)return;sessionStorage.setItem("wadd-cards-upd",Date.now())}catch(e){}
+  location.reload();
+}
+
 function render(){document.title=(cur?cur.u.t+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.t.s:"home";cur?starter():home()}
 const seg=(name,opts,val)=>`<fieldset><legend>${name}</legend><div class="seg">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div></fieldset>`;
 function home(){
   const B=BANKS[S.bank],subs=B.flatMap(t=>t.st),n=subs.reduce((a,u)=>a+forTier(u).length,0);
-  app.innerHTML=`<h1>Choose a starter</h1><p class="lede">Pick a subtopic to get six questions on the board. Bin any you haven’t taught yet and another takes its place.</p>
+  app.innerHTML=`<div id="news" hidden></div><h1>Choose a starter</h1><p class="lede">Pick a subtopic to get six questions on the board. Bin any you haven’t taught yet and another takes its place.</p>
   <div class="opts">${seg("Course",[["sep","Separate"],["comb","Combined"]],S.bank)}${seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier)}</div>`+
   ["Biology","Chemistry","Physics"].map(s=>`<section class="subj ${s}"><h2>${s}</h2>`+B.filter(t=>t.s===s).map(t=>{const k=s[0]+t.c;
     return `<details data-k="${k}"${S.open===k?" open":""}><summary><b>${t.c}</b>${esc(t.t)}<span>${t.st.length} subtopic${t.st.length>1?"s":""}</span></summary><div class="subs">`+
     t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="#${S.bank}/${s[0]}/${u.c}">${esc(u.t)}<small>${u.c} · ${forTier(u).length} questions ${h?`<span class="htb">${h} HT</span>`:""}</small></a>`}).join("")+`</div></details>`}).join("")+`</section>`).join("")+
-  `<p class="foot">${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Your settings and binned questions are saved on this device only.</p>`;
+  `<p class="foot">${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Your settings and binned questions are saved on this device only.</p>`+
+  (HOSTED?`<div class="links"><button class="lk" id="cu">Check for updates</button><button class="lk" id="wn">What’s new</button><span id="cs" role="status"></span></div>`:"");
+  showNews();
 }
 function starter(){
   const {t,u}=cur,b=binned().length;
@@ -178,7 +242,10 @@ let drag=null,quiet=false;
 app.addEventListener("click",e=>{
   if(quiet){quiet=false;e.preventDefault();return}
   const x=e.target.closest("button");if(!x)return;const card=x.closest(".card"),i=card?+card.dataset.i:0;
-  if(x.dataset.course){S.bank=x.dataset.course;S.open="";save();home();$(`[data-course=${S.bank}]`).focus()}
+  if(x.id==="cu")check(true);
+  else if(x.id==="wn"){newsOpen=true;showNews();$("#news").scrollIntoView({block:"center"});$("#nk").focus({preventScroll:true})}
+  else if(x.id==="nk"){newsOpen=false;markSeen();showNews()}
+  else if(x.dataset.course){S.bank=x.dataset.course;S.open="";save();home();$(`[data-course=${S.bank}]`).focus()}
   else if(x.dataset.tier){S.tier=x.dataset.tier;save();home();$(`[data-tier=${S.tier}]`).focus()}
   else if(x.id==="bk")location.hash="";
   else if(x.id==="ch"){picking=true;chosen=own?cards.slice():[];picker();scrollTo(0,0);$("#px").focus()}
@@ -222,7 +289,10 @@ let ask=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e
 $("#install").onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("#install").hidden=true};
 addEventListener("appinstalled",()=>{$("#install").hidden=true});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
-addEventListener("hashchange",route);theme();route();document.fonts&&document.fonts.ready.then(()=>cur&&fit());
+addEventListener("hashchange",route);theme();route();
+if(HOSTED){loadNews();setTimeout(()=>check(),1500);setInterval(()=>check(),18e5);addEventListener("online",()=>check());
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastCheck>3e5)check()})}
+document.fonts&&document.fonts.ready.then(()=>cur&&fit());
 </script>
 </body>
 </html>

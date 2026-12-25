@@ -9,7 +9,12 @@ Lesson-starter flashcards for AQA GCSE, six at a time.
 
 Open `questions.js`, press the pencil, change the text between the quote marks and commit. Each line is
 `["question","answer"],` or `["question","answer",1],` where `1` means Higher tier only.
-Everyone gets the change the next time they open the app online.
+The app updates itself, and tells people which subtopics changed.
+
+## Telling people what's new
+
+Add an entry to the top of `whatsnew.json` with the next `id`, the date and one or more notes. People see it once,
+on the home page, after the app updates. Question edits are listed automatically, so they don't need a note.
 
 ## Linking straight to a subtopic
 
