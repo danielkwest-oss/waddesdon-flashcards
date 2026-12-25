@@ -122,7 +122,11 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 <button class="hb" id="set"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Settings</span></button>
 <button class="hb" id="theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span>Dark mode</span></button></div></header>
 <main id="app"></main><dialog id="dlg" aria-labelledby="dh"></dialog><div class="sr" aria-live="polite" id="say"></div>
-<script src="questions.js"></script>
+<script>
+/* the number changes with each update, so the browser can't reuse an old copy of the questions */
+try{window.QV=localStorage.getItem("wadd-cards-q")||""}catch(e){window.QV=""}
+document.write('<script src="questions.js'+(/^\d+$/.test(QV)?"?v="+QV:"")+'"><\/script>');
+</script>
 <script id="main">
 "use strict";
 const $=s=>document.querySelector(s),app=$("#app"),KEY="wadd-cards";
@@ -203,6 +207,7 @@ async function check(asked){
     if(!same("main")||!same("css")||JSON.stringify(w.BANKS)!==JSON.stringify(BANKS)){
       const k=(await caches.keys()).filter(n=>n.startsWith("wadd-cards-")).pop();
       if(k){const c=await caches.open(k);await Promise.all(files.map((f,i)=>c.put(f,got[i])))}
+      try{localStorage.setItem("wadd-cards-q",Date.now())}catch(e){}
       ready=true;msg="Updating…";
     }else{LOG=JSON.parse(txt[2]).sort((a,b)=>b.id-a.id);showNews()}
   }catch(e){msg="Couldn’t check. Make sure you’re online and try again."}
