@@ -85,7 +85,7 @@ main{width:100%}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sub{display:flex;gap:16px;align-items:center;padding:9px 12px;margin:0 -12px;min-height:52px;color:var(--ink);text-decoration:none;font-weight:700;border-radius:8px;position:relative;transition:background .15s}
 .sub::before{content:"";position:absolute;left:12px;right:12px;top:0;border-top:1px solid var(--line)}
-.sub:hover{background:var(--s)}
+.sub:hover{background:var(--s)}.sub.off{color:var(--ink2);font-weight:400}.sub.off:hover{background:none}
 .code{min-width:3.4em}
 .sub small{margin-left:auto;font-weight:400;color:var(--ink2);font-size:14px;white-space:nowrap;display:flex;gap:10px;align-items:center}
 .sub svg{color:var(--c);flex:none;transition:transform .15s}.sub:hover svg{transform:translateX(3px)}
@@ -214,6 +214,8 @@ function route(){
 const scope=()=>cur.u?[cur.u]:cur.topics.flatMap(t=>t.st);
 const idOf=u=>HOME.get(u.q[0]).id;
 const isBinned=q=>{const h=HOME.get(q);return (S.bin[h.id]||[]).includes(q[0])};
+/* forget binned questions that have since been removed or reworded */
+const tidyBin=()=>{const o={};for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c,x=(S.bin[id]||[]).filter(a=>u.q.some(q=>q[0]===a));if(x.length)o[id]=x}S.bin=o};tidyBin();
 const binCount=()=>scope().reduce((n,u)=>n+(S.bin[idOf(u)]||[]).length,0);
 function unbin(q){const h=HOME.get(q),left=(S.bin[h.id]||[]).filter(x=>x!==q[0]);if(left.length)S.bin[h.id]=left;else delete S.bin[h.id]}
 /* choosing your own questions: chosen holds them in the order they were ticked */
@@ -223,7 +225,7 @@ function picker(){
   app.innerHTML=`<div class="bar pbar"><div><p class="crumb">${NAMES[S.bank]} · ${S.bank==="ks3"?"":S.tier+" · "}${one?one.c+" "+esc(one.t):t.s}</p><h1>Choose up to six questions</h1></div>
   <div class="acts"><span class="count" id="pn"></span><button class="btn" id="px">Cancel</button><button class="btn" id="pc">Clear</button><button class="btn pri" id="pg"></button></div></div>`+
   (one?"":`<div class="chips" role="group" aria-label="Topic">${BANKS[S.bank].filter(x=>x.s===t.s).map(x=>`<button class="chip" data-chip="${x.c}" aria-pressed="${x===t}" aria-label="${x.c} ${esc(x.t)}"><b>${x.c}</b><span>${esc(x.t)}</span><em hidden></em></button>`).join("")}</div><h2 class="main2">${t.c} ${esc(t.t)}</h2>`)+
-  groups.map(u=>(one?"":`<h3 class="grp">${u.c} ${esc(u.t)}</h3>`)+`<div class="picks">${forTier(u).map(row).join("")}</div>`).join("");
+  groups.filter(u=>one||forTier(u).length).map(u=>(one?"":`<h3 class="grp">${u.c} ${esc(u.t)}</h3>`)+`<div class="picks">${forTier(u).map(row).join("")}</div>`).join("");
   ticks();
 }
 function ticks(){const n=chosen.length;
@@ -317,7 +319,7 @@ function home(){
   <ul class="tl" aria-label="${s} topics">${T.map(x=>`<li><button data-topic="${s[0]+x.c}"${x===t?` aria-current="true"`:""}><b>${x.c}</b>${esc(x.t)}</button></li>`).join("")}</ul>
   <section class="topic" aria-labelledby="tt"><div class="th"><div><h2 id="tt">${esc(t.t)}</h2><p>${plural(t.st.length,"subtopic")}, ${plural(t.st.reduce((a,u)=>a+forTier(u).length,0),"question")}</p></div>
   <div class="acts whole"><a class="btn" href="${at+t.c}/choose">Choose questions</a><a class="btn pri" href="${at+t.c}">Random six</a></div></div>`+
-  t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="${at+u.c}"><span class="code">${u.c}</span>${esc(u.t)}<small>${h?`<span class="htb">${h} HT</span>`:""}${plural(forTier(u).length,"question")}${ARROW}</small></a>`}).join("")+
+  t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;if(!forTier(u).length)return `<div class="sub off"><span class="code">${u.c}</span>${esc(u.t)}<small>Higher tier only</small></div>`;return `<a class="sub" href="${at+u.c}"><span class="code">${u.c}</span>${esc(u.t)}<small>${h?`<span class="htb">${h} HT</span>`:""}${plural(forTier(u).length,"question")}${ARROW}</small></a>`}).join("")+
   `</section></div>
   <footer class="foot">${HOSTED?`<span data-ver></span><button class="lk" id="cu">Check for updates</button><button class="lk" id="wn">What’s new</button><span id="cs" role="status"></span>`:""}
   <p>${n.toLocaleString("en-GB")} ${S.tier==="Foundation"&&S.bank!=="ks3"?"Foundation ":""}questions in ${subs.length} subtopics, ${S.bank==="ks3"?"for KS3 Science":`for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]})`}. Settings and binned questions are saved on this device only.</p></footer></div>`;
@@ -334,12 +336,12 @@ async function loadVersion(){
 function starter(){
   const b=binCount(),src=q=>cur.u?"":`<span class="src">${HOME.get(q).u.c}</span>`;
   app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${cur.u?cur.u.c:cur.topics.length>1?cur.topics.map(t=>t.c).join(", "):S.bank==="ks3"?"whole year":cur.topics[0].c+" whole topic"}</p><h1>${esc(title())}</h1></div>
-  <div class="acts">${tierSeg()}<button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs" aria-label="Restore binned questions">Restore ${b}</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
+  <div class="acts">${tierSeg()}${scope().flatMap(forTier).length?`<button class="btn" id="ch">Choose questions</button>`:""}${b?`<button class="btn" id="rs" aria-label="Restore binned questions">Restore ${b}</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
   (cards.length?`<div class="grid">${cards.map((c,i)=>`<div class="card${up[i]?" flip":""}" data-i="${i}"><div class="in" aria-hidden="true">
   <div class="face front"><div class="n"><b>${i+1}</b>${src(c)}${kind(c)}${c[2]?`<span class="htb">HT</span>`:""}</div>${text(c,0)}</div>
   <div class="face back"><div class="n"><b>Answer ${i+1}</b>${src(c)}</div>${text(c,1)}</div></div>
   <button class="hit"></button><button class="tool grip" aria-label="Move card ${i+1}: drag, or use the arrow keys"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="2.200"/><circle cx="16" cy="5" r="2.200"/><circle cx="8" cy="12" r="2.200"/><circle cx="16" cy="12" r="2.200"/><circle cx="8" cy="19" r="2.200"/><circle cx="16" cy="19" r="2.200"/></svg>Drag</button><button class="tool bin" aria-label="Bin question ${i+1}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Bin</button></div>`).join("")}</div>`
-  :`<div class="empty"><p>Every question here has been binned.</p></div>`);
+  :`<div class="empty"><p>${scope().flatMap(forTier).length?"Every question here has been binned.":"This subtopic is Higher tier only. Switch to Higher to see its questions."}</p></div>`);
   labels();fit();
 }
 function labels(){document.querySelectorAll(".card").forEach((el,i)=>{el.classList.toggle("flip",up[i]);
