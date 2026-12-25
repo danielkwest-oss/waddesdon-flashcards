@@ -20,7 +20,7 @@
  --bio:#6BD39A;--bio-soft:#17301F;--chem:#E3C26F;--chem-soft:#332C17;--phys:#F2937C;--phys-soft:#3A2019;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;min-height:100vh}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1,h2{font-family:Poppins,"Segoe UI",sans-serif;line-height:1.2}
@@ -28,21 +28,30 @@ header{background:#1F4D3A;color:#fff;border-bottom:4px solid #C9A54A}
 .hd{max-width:1500px;margin:auto;padding:8px 20px;display:flex;align-items:center;gap:12px}
 .hd img{width:36px;height:36px;border-radius:8px}
 .brand{font-family:Poppins,"Segoe UI",sans-serif;font-weight:600;font-size:17px;margin-right:auto;line-height:1.2;text-align:left;padding:0}
-.hb{border:1px solid #ffffff66;border-radius:4px;padding:6px 12px;font-size:14px;min-height:36px}
+.hb{border:1px solid #ffffff8c;border-radius:2px;padding:0 12px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;min-height:36px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .hb:hover{background:#ffffff1f}
-main{max-width:1000px;margin:auto;padding:28px 20px 48px}
-main.wide{max-width:1500px;padding-top:14px;padding-bottom:16px}
+main{width:100%;max-width:1000px;margin:0 auto;padding:28px 20px 48px}
+main.wide{flex:1;display:flex;flex-direction:column;max-width:1500px;padding-top:14px;padding-bottom:16px}
 .home h1{font-size:32px;margin-bottom:6px}
 .lede{color:var(--ink2);max-width:62ch}
-.opts{display:flex;flex-wrap:wrap;gap:24px;margin:22px 0 28px}
-fieldset{border:0;padding:0;min-width:0}
-legend{font-weight:700;font-size:14px;padding:0;margin-bottom:6px}
-.seg{display:inline-flex;border:1px solid var(--brand);border-radius:4px;overflow:hidden}
-.seg button{padding:9px 18px;font-weight:700;font-size:15px;min-height:44px}
-.seg button+button{border-left:1px solid var(--brand)}
-.seg [aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:2px;padding:3px}
+.seg button{padding:6px 14px;font-size:15px;min-height:38px;border-radius:2px;color:var(--ink2)}
+.seg button:hover{color:var(--ink)}
+.seg [aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 2px #0000001f}
+[data-theme=dark] .seg [aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:22px 0 14px;border-bottom:3px solid var(--line)}
+.tabs button{padding:12px 8px;min-height:50px;font:600 18px Poppins,"Segoe UI",sans-serif;color:var(--ink2);border-radius:4px 4px 0 0;margin-bottom:-3px;border-bottom:3px solid transparent}
+.tabs button:hover{background:var(--s);color:var(--c)}
+.tabs [aria-selected=true]{color:var(--c);background:var(--s);border-bottom-color:var(--c)}
+dialog{margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:4px;background:var(--panel);color:var(--ink);padding:20px 24px}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:22px}dialog h3{font-size:15px;margin:18px 0 6px}
+dialog p{font-size:14px;color:var(--ink2)}
+.dt{display:flex;justify-content:space-between;align-items:center}
+.bl{list-style:none;padding:0}.bl li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);font-size:15px}
 .subj{margin-bottom:26px}
-.subj h2{font-size:20px;margin-bottom:8px;color:var(--c)}
 .Biology{--c:var(--bio);--s:var(--bio-soft)}.Chemistry{--c:var(--chem);--s:var(--chem-soft)}.Physics{--c:var(--phys);--s:var(--phys-soft)}
 details{background:var(--panel);border:1px solid var(--line);border-radius:4px;margin-bottom:6px}
 summary{padding:12px 16px;font-weight:700;cursor:pointer;display:flex;gap:10px;list-style:none;align-items:baseline}
@@ -63,9 +72,7 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 .btn{border:1px solid var(--brand);border-radius:4px;padding:8px 16px;font-weight:700;font-size:15px;min-height:44px;color:var(--brand)}
 .btn:hover{background:var(--soft)}
 .btn.pri{background:var(--brand);color:var(--on-brand)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max(210px,calc((100vh - 200px)/2));gap:14px}
-.full .grid{grid-auto-rows:max(210px,calc((100vh - 140px)/2))}
-.full header{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(200px,1fr));flex:1;gap:14px}
 .card{position:relative;perspective:1600px;user-select:none;-webkit-user-select:none}
 .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s}
 .flip .in{transform:rotateY(180deg)}
@@ -103,22 +110,25 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 .lk{text-decoration:underline;text-underline-offset:3px;color:var(--brand);font-weight:700;padding:8px 0;min-height:40px}
 .lk:disabled{opacity:.6;cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px}}
-@media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.opts{gap:16px}.seg{display:flex}.seg button{padding:9px 10px;flex:1}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:6px 9px}main,main.wide{padding-left:12px;padding-right:12px}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:230px;flex:none}}
+@media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.sw,.seg{width:100%}.seg button{padding:6px 6px;flex:1}.hb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabs button{font-size:16px;padding:10px 4px}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:0 10px;min-height:40px}main,main.wide{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="hd"><img src="icon-192.png?v=2" alt=""><button class="brand" id="home">Waddesdon Science<br>Starter Flashcards</button>
-<button class="hb" id="install" hidden>Install</button><button class="hb" id="theme"></button><button class="hb" id="fs">Full screen</button></div></header>
-<main id="app"></main><div class="sr" aria-live="polite" id="say"></div>
+<button class="hb" id="install" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Install</span></button>
+<button class="hb" id="fs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full page</span></button>
+<button class="hb" id="set"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Settings</span></button>
+<button class="hb" id="theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span>Dark mode</span></button></div></header>
+<main id="app"></main><dialog id="dlg" aria-labelledby="dh"></dialog><div class="sr" aria-live="polite" id="say"></div>
 <script src="questions.js"></script>
 <script id="main">
 "use strict";
 const $=s=>document.querySelector(s),app=$("#app"),KEY="wadd-cards";
 const NAMES={sep:"Separate Sciences",comb:"Combined Science: Trilogy"};
 const SPEC={sep:"Biology 8461, Chemistry 8462 and Physics 8463",comb:"8464"};
-let S={bank:"sep",tier:"Higher",open:"",bin:{},theme:""};
+let S={bank:"sep",tier:"Higher",subj:"Biology",open:"",bin:{},theme:""};
 let isNew=true;
 try{const x=localStorage.getItem(KEY);if(x){isNew=false;Object.assign(S,JSON.parse(x))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -131,7 +141,7 @@ let cur=null,cards=[],up=[],picking=false,chosen=[],own=false;
 function route(){
   const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)$/);cur=null;picking=false;
   if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2])for(const u of t.st)if(u.c===m[3])cur={t,u,id:m[1]+m[2]+m[3]};
-  if(cur){S.bank=m[1];S.open=m[2]+cur.t.c;save();deal([])}
+  if(cur){S.bank=m[1];S.subj=cur.t.s;S.open=m[2]+cur.t.c;save();deal([])}
   render();scrollTo(0,0);if(ready)applyUpdate();
 }
 const binned=()=>S.bin[cur.id]||[];
@@ -201,28 +211,32 @@ async function check(asked){
   if(ready)applyUpdate(asked);
 }
 function applyUpdate(asked){
-  if(cur)return;
+  if(cur||dlg.open)return;
   let last=0;try{last=+sessionStorage.getItem("wadd-cards-upd")||0;if(!asked&&Date.now()-last<60000)return;sessionStorage.setItem("wadd-cards-upd",Date.now())}catch(e){}
   location.reload();
 }
 
 function render(){document.title=(cur?cur.u.t+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.t.s:"home";cur?starter():home()}
-const seg=(name,opts,val)=>`<fieldset><legend>${name}</legend><div class="seg">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div></fieldset>`;
+const seg=(name,opts,val)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div>`;
+const tierSeg=()=>seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier);
+const courseSeg=()=>seg("Course",[["comb","Combined Science"],["sep","Separate sciences"]],S.bank);
+const SUBJ=["Biology","Chemistry","Physics"];
 function home(){
-  const B=BANKS[S.bank],subs=B.flatMap(t=>t.st),n=subs.reduce((a,u)=>a+forTier(u).length,0);
-  app.innerHTML=`<div id="news" hidden></div><h1>Choose a starter</h1><p class="lede">Pick a subtopic to get six questions on the board. Bin any you haven’t taught yet and another takes its place.</p>
-  <div class="opts">${seg("Course",[["sep","Separate"],["comb","Combined"]],S.bank)}${seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier)}</div>`+
-  ["Biology","Chemistry","Physics"].map(s=>`<section class="subj ${s}"><h2>${s}</h2>`+B.filter(t=>t.s===s).map(t=>{const k=s[0]+t.c;
+  const B=BANKS[S.bank],subs=B.flatMap(t=>t.st),n=subs.reduce((a,u)=>a+forTier(u).length,0),s=S.subj;
+  app.innerHTML=`<div id="news" hidden></div><div class="top"><h1>Choose a starter</h1><div class="sw">${courseSeg()}${tierSeg()}</div></div>
+  <p class="lede">Pick a subtopic to get six questions on the board. Bin any you haven’t taught yet and another takes its place.</p>
+  <div class="tabs" role="tablist" aria-label="Subject">${SUBJ.map(x=>`<button role="tab" class="${x}" data-subj="${x}" id="tab-${x}" aria-controls="panel" aria-selected="${x===s}" tabindex="${x===s?0:-1}">${x}</button>`).join("")}</div>`+
+  `<section class="subj ${s}" role="tabpanel" id="panel" aria-labelledby="tab-${s}">`+B.filter(t=>t.s===s).map(t=>{const k=s[0]+t.c;
     return `<details data-k="${k}"${S.open===k?" open":""}><summary><b>${t.c}</b>${esc(t.t)}<span>${t.st.length} subtopic${t.st.length>1?"s":""}</span></summary><div class="subs">`+
-    t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="#${S.bank}/${s[0]}/${u.c}">${esc(u.t)}<small>${u.c} · ${forTier(u).length} questions ${h?`<span class="htb">${h} HT</span>`:""}</small></a>`}).join("")+`</div></details>`}).join("")+`</section>`).join("")+
-  `<p class="foot">${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Your settings and binned questions are saved on this device only.</p>`+
+    t.st.map(u=>{const h=S.tier==="Higher"?u.q.filter(q=>q[2]).length:0;return `<a class="sub" href="#${S.bank}/${s[0]}/${u.c}">${esc(u.t)}<small>${u.c} · ${forTier(u).length} questions ${h?`<span class="htb">${h} HT</span>`:""}</small></a>`}).join("")+`</div></details>`}).join("")+`</section>`+
+  `<p class="foot">${n.toLocaleString("en-GB")} ${S.tier==="Foundation"?"Foundation ":""}questions in ${subs.length} subtopics across the three subjects, for AQA GCSE ${NAMES[S.bank]} (${SPEC[S.bank]}). Your settings and binned questions are saved on this device only.</p>`+
   (HOSTED?`<div class="links"><button class="lk" id="cu">Check for updates</button><button class="lk" id="wn">What’s new</button><span id="cs" role="status"></span></div>`:"");
   showNews();
 }
 function starter(){
   const {t,u}=cur,b=binned().length;
-  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${S.tier} · ${u.c}</p><h1>${esc(u.t)}</h1></div>
-  <div class="acts"><button class="btn" id="bk">All topics</button><button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs">Restore ${b} binned</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
+  app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${u.c}</p><h1>${esc(u.t)}</h1></div>
+  <div class="acts">${tierSeg()}<button class="btn" id="bk">All topics</button><button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs" aria-label="Restore binned questions">Restore ${b}</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
   (cards.length?`<div class="grid">${cards.map((c,i)=>`<div class="card${up[i]?" flip":""}" data-i="${i}"><div class="in" aria-hidden="true">
   <div class="face front"><div class="n">Q${i+1}${c[2]?`<span class="htb">HT</span>`:""}</div><div class="tx">${esc(c[0])}</div></div>
   <div class="face back"><div class="n">A${i+1}</div><div class="tx">${esc(c[1])}</div></div></div>
@@ -238,6 +252,33 @@ function fit(){document.querySelectorAll(".tx").forEach(x=>{x.style.fontSize="";
   while(s>13&&(f.scrollHeight>f.clientHeight+1||f.scrollWidth>f.clientWidth+1))x.style.fontSize=--s+"px"})}
 function swap(a,b){[cards[a],cards[b]]=[cards[b],cards[a]];[up[a],up[b]]=[up[b],up[a]];starter()}
 
+function setCourse(v){if(v===S.bank)return;S.bank=v;S.open="";save();if(cur)location.hash="";else home()}
+function setTier(v){if(v===S.tier)return;S.tier=v;save();if(!cur)return home();
+  if(picking){chosen=chosen.filter(q=>forTier(cur.u).includes(q));return picker()}
+  if(!own||cards.some(q=>!forTier(cur.u).includes(q)))deal([]);starter()}
+function setSubj(v){S.subj=v;save();home();$("#tab-"+v).focus({preventScroll:true})}
+
+/* ---------- settings ---------- */
+const dlg=$("#dlg");
+function settings(){
+  const L=[];for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c,b=(S.bin[id]||[]).length;if(b)L.push([id,`${k==="sep"?"Separate":"Combined"} ${t.s} ${u.c} ${u.t}`,b])}
+  dlg.innerHTML=`<div class="dt"><h2 id="dh">Settings</h2><button class="btn" id="dx">Close</button></div>
+  <h3>Course</h3>${courseSeg()}<h3>Tier</h3>${tierSeg()}
+  <h3>Appearance</h3>${seg("Look",[["","Match device"],["light","Light"],["dark","Dark"]],S.theme)}
+  <h3>Binned questions</h3>${L.length?`<ul class="bl">${L.map(([id,n,b])=>`<li><span>${esc(n)}: ${b} binned</span><button class="lk" data-restore="${id}" aria-label="Restore ${esc(n)}">Restore</button></li>`).join("")}</ul>${L.length>1?`<button class="btn" data-restore="all">Restore all</button>`:""}`:"<p>None. Questions you bin while running a starter are listed here.</p>"}`;
+  if(!dlg.open)dlg.showModal();
+}
+$("#set").onclick=settings;
+dlg.addEventListener("click",e=>{
+  const x=e.target.closest("button"),d=x?x.dataset:{};
+  if(e.target===dlg||x&&x.id==="dx")return dlg.close();if(!x)return;let f="#dx";
+  if(d.course){setCourse(d.course);f=`[data-course="${d.course}"]`}
+  else if(d.tier){setTier(d.tier);f=`[data-tier="${d.tier}"]`}
+  else if("look" in d){S.theme=d.look;save();theme();f=`[data-look="${d.look}"]`}
+  else if(d.restore){if(d.restore==="all")S.bin={};else delete S.bin[d.restore];save();if(cur&&!picking){if(!cards.length)deal([]);starter()}else if(picking)picker()}
+  settings();dlg.querySelector(f).focus();
+});
+
 let drag=null,quiet=false;
 app.addEventListener("click",e=>{
   if(quiet){quiet=false;e.preventDefault();return}
@@ -245,8 +286,9 @@ app.addEventListener("click",e=>{
   if(x.id==="cu")check(true);
   else if(x.id==="wn"){newsOpen=true;showNews();$("#news").scrollIntoView({block:"center"});$("#nk").focus({preventScroll:true})}
   else if(x.id==="nk"){newsOpen=false;markSeen();showNews()}
-  else if(x.dataset.course){S.bank=x.dataset.course;S.open="";save();home();$(`[data-course=${S.bank}]`).focus()}
-  else if(x.dataset.tier){S.tier=x.dataset.tier;save();home();$(`[data-tier=${S.tier}]`).focus()}
+  else if(x.dataset.course){setCourse(x.dataset.course);$(`[data-course=${S.bank}]`).focus()}
+  else if(x.dataset.tier){setTier(x.dataset.tier);$(`[data-tier=${S.tier}]`).focus()}
+  else if(x.dataset.subj)setSubj(x.dataset.subj);
   else if(x.id==="bk")location.hash="";
   else if(x.id==="ch"){picking=true;chosen=own?cards.slice():[];picker();scrollTo(0,0);$("#px").focus()}
   else if(x.id==="px"){picking=false;starter();$("#ch").focus()}
@@ -265,6 +307,8 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
   if(e.target.open){S.open=k;document.querySelectorAll("details[open]").forEach(d=>{if(d!==e.target)d.open=false})}else if(S.open===k)S.open="";save()},true);
+app.addEventListener("keydown",e=>{const v=e.target.dataset.subj;if(!v)return;
+  const j={ArrowLeft:SUBJ.indexOf(v)+2,ArrowRight:SUBJ.indexOf(v)+1,Home:0,End:2}[e.key];if(j!==undefined){e.preventDefault();setSubj(SUBJ[j%3])}});
 app.addEventListener("keydown",e=>{if(!e.target.classList.contains("grip"))return;
   const i=+e.target.closest(".card").dataset.i,j=i+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key]||0);
   if(j!==i&&cards[j]){e.preventDefault();swap(i,j);document.querySelectorAll(".grip")[j].focus()}});
@@ -278,17 +322,18 @@ const drop=ok=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;quiet=tru
 addEventListener("pointerup",()=>drop(true));addEventListener("pointercancel",()=>drop(false));
 
 const dark=()=>S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
-function theme(){document.documentElement.dataset.theme=dark()?"dark":"light";$("#theme").textContent=dark()?"Light":"Dark"}
+function theme(){document.documentElement.dataset.theme=dark()?"dark":"light";$("#theme span").textContent=dark()?"Light mode":"Dark mode"}
 $("#theme").onclick=()=>{S.theme=dark()?"light":"dark";save();theme()};
 $("#home").onclick=()=>{location.hash=""};
 $("#fs").hidden=!document.documentElement.requestFullscreen;
-$("#fs").onclick=()=>document.documentElement.requestFullscreen();
-document.addEventListener("fullscreenchange",()=>{document.body.classList.toggle("full",!!document.fullscreenElement);cur&&fit()});
+$("#fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener("fullscreenchange",()=>{$("#fs span").textContent=document.fullscreenElement?"Exit full page":"Full page";cur&&fit()});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>cur&&fit(),120)});
 let ask=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("#install").hidden=false});
 $("#install").onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("#install").hidden=true};
 addEventListener("appinstalled",()=>{$("#install").hidden=true});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+dlg.addEventListener("close",()=>{if(ready)applyUpdate()});
 addEventListener("hashchange",route);theme();route();
 if(HOSTED){loadNews();setTimeout(()=>check(),1500);setInterval(()=>check(),18e5);addEventListener("online",()=>check());
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastCheck>3e5)check()})}

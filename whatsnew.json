@@ -1,5 +1,14 @@
 [
  {
+  "id": 3,
+  "date": "25 December 2026",
+  "notes": [
+   "Biology, Chemistry and Physics are now tabs, so there’s less scrolling",
+   "Course and tier switches moved to the top, and you can change tier during a starter",
+   "New Settings, with appearance and a list of your binned questions"
+  ]
+ },
+ {
   "id": 2,
   "date": "25 December 2026",
   "notes": [
