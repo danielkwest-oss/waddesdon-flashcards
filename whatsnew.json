@@ -1,5 +1,12 @@
 [
  {
+  "id": 13,
+  "date": "25 December 2026",
+  "notes": [
+   "The screen no longer jumps when you reveal cards 4, 5 or 6"
+  ]
+ },
+ {
   "id": 12,
   "date": "25 December 2026",
   "notes": [

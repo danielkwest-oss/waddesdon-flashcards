@@ -105,7 +105,8 @@ div.w{width:100%;margin:0 auto;padding:0 24px}
 .news ul{padding-left:20px;margin-bottom:14px}
 
 /* cards and question lists. The title bar runs the full width of the screen, with a gold line under it */
-main.wide{flex:1;display:flex;flex-direction:column;max-width:1548px;margin:0 auto;padding:0 24px 18px}
+/* overflow-y: a card's edge swings below the screen as it turns, which would flash up a scroll bar */
+main.wide{flex:1;display:flex;flex-direction:column;max-width:1548px;margin:0 auto;padding:0 24px 18px;overflow-y:clip}
 .bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:10px 0 13px;margin-bottom:16px;border-image:linear-gradient(var(--panel) calc(100% - 3px),var(--gold) 0) fill 0//0 100vw}
 .ttl{display:flex;gap:14px;align-items:center;flex:1 1 300px}
 .bar .av{border-radius:2px}
