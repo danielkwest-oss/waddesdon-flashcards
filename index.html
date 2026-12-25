@@ -83,6 +83,18 @@ summary span::after{content:" ▾"}details[open] summary span::after{content:" �
 .over .face{outline:3px dashed var(--gold);outline-offset:-3px}
 .empty{padding:60px 20px;text-align:center;background:var(--panel);border:1px dashed var(--line)}
 .empty p{margin-bottom:14px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
+.pick{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px;padding:10px 14px;min-height:52px;font-size:17px;line-height:1.35;cursor:pointer}
+.pick:hover{border-color:var(--c)}
+.pick input{position:absolute;opacity:0}
+.pick i{flex:none;width:30px;height:30px;border:2px solid var(--ink2);border-radius:4px;font:700 17px/26px Poppins,"Segoe UI",sans-serif;text-align:center}
+.pick:has(:checked){background:var(--s);border-color:var(--c)}
+.pick:has(:checked) i{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.pick:has(:disabled){opacity:.5;cursor:default}
+.pick:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.pick .tag{margin-left:auto;flex:none}
+.pbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.btn:disabled{opacity:.45;cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px}}
 @media(max-width:600px){.grid{grid-template-columns:1fr;grid-auto-rows:210px}.opts{gap:16px}.seg{display:flex}.seg button{padding:9px 10px;flex:1}.brand{font-size:15px}.hd{padding:8px 12px;gap:8px}.hb{padding:6px 9px}main,main.wide{padding-left:12px;padding-right:12px}}
@@ -105,19 +117,32 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const forTier=u=>S.tier==="Higher"?u.q:u.q.filter(q=>!q[2]);
-let cur=null,cards=[],up=[];
+let cur=null,cards=[],up=[],picking=false,chosen=[],own=false;
 
 /* address: #sep/P/4.2.1 opens a subtopic directly, so it can be linked from a lesson slide */
 function route(){
-  const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)$/);cur=null;
+  const m=location.hash.match(/^#(sep|comb)\/([BCP])\/([\d.]+)$/);cur=null;picking=false;
   if(m)for(const t of BANKS[m[1]])if(t.s[0]===m[2])for(const u of t.st)if(u.c===m[3])cur={t,u,id:m[1]+m[2]+m[3]};
   if(cur){S.bank=m[1];S.open=m[2]+cur.t.c;save();deal([])}
   render();scrollTo(0,0);
 }
 const binned=()=>S.bin[cur.id]||[];
+/* choosing your own questions: chosen holds them in the order they were ticked */
+function picker(){
+  const {t,u}=cur,b=binned();
+  app.innerHTML=`<div class="bar pbar"><div><p class="crumb">${NAMES[S.bank]} · ${S.tier} · ${u.c} ${esc(u.t)}</p><h1>Choose up to six questions</h1></div>
+  <div class="acts"><button class="btn" id="px">Cancel</button><button class="btn" id="pc">Clear</button><button class="btn pri" id="pg"></button></div></div>
+  <div class="picks">${forTier(u).map((q,i)=>`<label class="pick"><input type="checkbox" data-q="${i}"><i aria-hidden="true"></i><span>${esc(q[0])}</span>${q[2]?`<span class="htb tag">HT</span>`:""}${b.includes(q[0])?`<small class="tag">Binned</small>`:""}</label>`).join("")}</div>`;
+  ticks();
+}
+function ticks(){const n=chosen.length,Q=forTier(cur.u);
+  document.querySelectorAll("[data-q]").forEach(x=>{const k=chosen.indexOf(Q[x.dataset.q]);x.checked=k>-1;x.disabled=k<0&&n>5;x.nextElementSibling.textContent=k<0?"":k+1});
+  $("#pg").textContent=n?`Show ${n} question${n>1?"s":""}`:"Show questions";$("#pg").disabled=$("#pc").disabled=!n}
+app.addEventListener("change",e=>{if(!e.target.dataset.q)return;const q=forTier(cur.u)[e.target.dataset.q];
+  chosen=e.target.checked?chosen.concat([q]).slice(0,6):chosen.filter(x=>x!==q);ticks();$("#say").textContent=chosen.length+" of 6 chosen"});
 const pool=()=>{const b=binned();return forTier(cur.u).filter(q=>!b.includes(q[0]))};
 function deal(avoid){const p=pool(),fresh=mix(p.filter(q=>!avoid.includes(q))),old=mix(p.filter(q=>avoid.includes(q)));
-  cards=fresh.concat(old).slice(0,6);up=cards.map(()=>false)}
+  cards=fresh.concat(old).slice(0,6);up=cards.map(()=>false);own=false}
 
 function render(){document.title=(cur?cur.u.t+" · ":"")+"Waddesdon Science · Starter Flashcards";app.className=cur?"wide "+cur.t.s:"home";cur?starter():home()}
 const seg=(name,opts,val)=>`<fieldset><legend>${name}</legend><div class="seg">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div></fieldset>`;
@@ -133,7 +158,7 @@ function home(){
 function starter(){
   const {t,u}=cur,b=binned().length;
   app.innerHTML=`<div class="bar"><div><p class="crumb">${NAMES[S.bank]} · ${S.tier} · ${u.c}</p><h1>${esc(u.t)}</h1></div>
-  <div class="acts"><button class="btn" id="bk">All topics</button>${b?`<button class="btn" id="rs">Restore ${b} binned</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
+  <div class="acts"><button class="btn" id="bk">All topics</button><button class="btn" id="ch">Choose questions</button>${b?`<button class="btn" id="rs">Restore ${b} binned</button>`:""}${cards.length?`<button class="btn" id="sh">Shuffle</button><button class="btn pri" id="rv"></button>`:""}</div></div>`+
   (cards.length?`<div class="grid">${cards.map((c,i)=>`<div class="card${up[i]?" flip":""}" data-i="${i}"><div class="in" aria-hidden="true">
   <div class="face front"><div class="n">Q${i+1}${c[2]?`<span class="htb">HT</span>`:""}</div><div class="tx">${esc(c[0])}</div></div>
   <div class="face back"><div class="n">A${i+1}</div><div class="tx">${esc(c[1])}</div></div></div>
@@ -156,6 +181,11 @@ app.addEventListener("click",e=>{
   if(x.dataset.course){S.bank=x.dataset.course;S.open="";save();home();$(`[data-course=${S.bank}]`).focus()}
   else if(x.dataset.tier){S.tier=x.dataset.tier;save();home();$(`[data-tier=${S.tier}]`).focus()}
   else if(x.id==="bk")location.hash="";
+  else if(x.id==="ch"){picking=true;chosen=own?cards.slice():[];picker();scrollTo(0,0);$("#px").focus()}
+  else if(x.id==="px"){picking=false;starter();$("#ch").focus()}
+  else if(x.id==="pc"){chosen=[];ticks();$("#px").focus()}
+  else if(x.id==="pg"){picking=false;cards=chosen.slice();up=cards.map(()=>false);own=true;
+    const left=binned().filter(t=>!cards.some(q=>q[0]===t));if(left.length)S.bin[cur.id]=left;else delete S.bin[cur.id];save();starter();scrollTo(0,0);$("#ch").focus()}
   else if(x.id==="sh"){deal(cards);starter();$("#sh").focus()}
   else if(x.id==="rv"){up=up.map((_,k,a)=>!a.every(Boolean));labels()}
   else if(x.id==="rs"){delete S.bin[cur.id];save();deal([]);starter()}
