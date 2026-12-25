@@ -62,6 +62,8 @@ main{width:100%}
 .top h1{font-size:34px}
 .lede{color:#ffffffd6;margin-top:4px}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw2{display:flex;gap:14px;flex-wrap:wrap}
+@media(min-width:1180px){.sw{gap:32px}.sw2{min-width:540px}}
 .hero .seg{background:#0000003b}
 .hero .seg button{color:#ffffffd6}.hero .seg button:hover{color:#fff}
 .hero .seg [aria-pressed=true]{background:#fff;color:#173A2B}
@@ -294,7 +296,10 @@ function render(){document.title=(cur?title()+" · ":"")+"Waddesdon Science · S
   $("#hp").hidden=!cur;document.body.classList.toggle("away",!!cur);cur?picking?picker():starter():home()}
 const seg=(name,opts,val)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button data-${name.toLowerCase()}="${v}" aria-pressed="${v===val}">${l}</button>`).join("")}</div>`;
 const tierSeg=()=>S.bank==="ks3"?"":seg("Tier",[["Foundation","Foundation"],["Higher","Higher"]],S.tier);
-const courseSeg=()=>seg("Course",[["ks3","KS3"],["comb","Combined Science"],["sep","Separate sciences"]],S.bank);
+const courseSeg=()=>S.bank==="ks3"?"":seg("Course",[["comb","Combined Science"],["sep","Separate sciences"]],S.bank);
+const stageSeg=()=>seg("Stage",[["ks3","KS3"],["ks4","KS4"]],S.bank==="ks3"?"ks3":"ks4");
+/* KS4 goes back to whichever GCSE course was last used */
+const setStage=v=>setCourse(v==="ks3"?v:S.bank==="ks3"?S.gcse||"comb":S.bank);
 const SUBJ=["Biology","Chemistry","Physics"];
 const ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const KIND={calc:"Calculation",unit:"Conversion",prac:"Practical",diag:"Diagram"};
@@ -302,9 +307,10 @@ const kind=q=>q[3]?`<span class="kind">${KIND[q[3].k]}</span>`:"";
 const text=(q,i)=>q[3]&&q[3].d?`<div class="tx fig">${diagram(q[3].d)}<span>${esc(q[i])}</span></div>`:`<div class="tx">${esc(q[i])}</div>`;
 const plural=(n,w)=>`${n.toLocaleString("en-GB")} ${w}${n===1?"":"s"}`;
 function home(){
+  if(S.bank!=="ks3")S.gcse=S.bank;
   const B=BANKS[S.bank],subs=B.flatMap(t=>t.st),n=subs.reduce((a,u)=>a+forTier(u).length,0),s=S.subj,T=B.filter(t=>t.s===s);
   const t=T.find(x=>s[0]+x.c===S.open)||T[0],at=`#${S.bank}/${s[0]}/`;
-  app.innerHTML=`<div class="hero"><div class="w"><div class="top"><div><h1>Choose a starter</h1><p class="lede">Six questions on the board, ready to project.</p></div><div class="sw">${courseSeg()}${tierSeg()}</div></div>
+  app.innerHTML=`<div class="hero"><div class="w"><div class="top"><div><h1>Choose a starter</h1><p class="lede">Six questions on the board, ready to project.</p></div><div class="sw">${stageSeg()}<div class="sw2">${courseSeg()}${tierSeg()}</div></div></div>
   <div class="tabs" role="tablist" aria-label="Subject">${SUBJ.map(x=>`<button role="tab" class="${x}" data-subj="${x}" id="tab-${x}" aria-controls="panel" aria-selected="${x===s}" tabindex="${x===s?0:-1}">${x}</button>`).join("")}</div></div></div>
   <div class="w"><div id="news" hidden></div>
   <div class="pane ${s}" role="tabpanel" id="panel" aria-labelledby="tab-${s}">
@@ -344,7 +350,7 @@ function fit(){document.querySelectorAll(".tx").forEach(x=>{x.style.fontSize="";
   while(s>13&&(f.scrollHeight>f.clientHeight+1||f.scrollWidth>f.clientWidth+1))x.style.fontSize=--s+"px"})}
 function swap(a,b){[cards[a],cards[b]]=[cards[b],cards[a]];[up[a],up[b]]=[up[b],up[a]];starter()}
 
-function setCourse(v){if(v===S.bank)return;S.bank=v;S.open="";save();if(cur)location.hash="";else home()}
+function setCourse(v){if(v===S.bank)return;if(S.bank!=="ks3")S.gcse=S.bank;S.bank=v;S.open="";save();if(cur)location.hash="";else home()}
 function setTier(v){if(v===S.tier)return;S.tier=v;save();if(!cur)return home();
   if(picking){chosen=chosen.filter(inTier);return picker()}
   if(!own||cards.some(q=>!inTier(q)))deal([]);starter()}
@@ -355,7 +361,7 @@ const dlg=$("#dlg");
 function settings(){
   const L=[];for(const k in BANKS)for(const t of BANKS[k])for(const u of t.st){const id=k+t.s[0]+u.c,b=(S.bin[id]||[]).length;if(b)L.push([id,`${SHORT[k]} ${t.s} ${u.c} ${u.t}`,b])}
   dlg.innerHTML=`<div class="dt"><h2 id="dh">Settings</h2><button class="btn" id="dx">Close</button></div>
-  <h3>Course</h3>${courseSeg()}${S.bank==="ks3"?"":`<h3>Tier</h3>${tierSeg()}`}
+  <h3>Key stage</h3>${stageSeg()}${S.bank==="ks3"?"":`<h3>Course</h3>${courseSeg()}<h3>Tier</h3>${tierSeg()}`}
   <h3>Appearance</h3>${seg("Look",[["","Match device"],["light","Light"],["dark","Dark"]],S.theme)}
   <h3>Binned questions</h3>${L.length?`<ul class="bl">${L.map(([id,n,b])=>`<li><span>${esc(n)}: ${b} binned</span><button class="lk" data-restore="${id}" aria-label="Restore ${esc(n)}">Restore</button></li>`).join("")}</ul>${L.length>1?`<button class="btn" data-restore="all">Restore all</button>`:""}`:"<p>None. Questions you bin while running a starter are listed here.</p>"}<p class="ver" data-ver hidden></p>`;showVersion();
   if(!dlg.open)dlg.showModal();
@@ -364,7 +370,8 @@ $("#set").onclick=settings;
 dlg.addEventListener("click",e=>{
   const x=e.target.closest("button"),d=x?x.dataset:{};
   if(e.target===dlg||x&&x.id==="dx")return dlg.close();if(!x)return;let f="#dx";
-  if(d.course){setCourse(d.course);f=`[data-course="${d.course}"]`}
+  if(d.stage){setStage(d.stage);f=`[data-stage="${d.stage}"]`}
+  else if(d.course){setCourse(d.course);f=`[data-course="${d.course}"]`}
   else if(d.tier){setTier(d.tier);f=`[data-tier="${d.tier}"]`}
   else if("look" in d){S.theme=d.look;save();theme();f=`[data-look="${d.look}"]`}
   else if(d.restore){if(d.restore==="all")S.bin={};else delete S.bin[d.restore];save();if(cur&&!picking){if(!cards.length)deal([]);starter()}else if(picking)picker()}
@@ -378,6 +385,7 @@ app.addEventListener("click",e=>{
   if(x.id==="cu")check(true);
   else if(x.id==="wn"){newsOpen=true;showNews();$("#news").scrollIntoView({block:"center"});$("#nk").focus({preventScroll:true})}
   else if(x.id==="nk"){newsOpen=false;markSeen();showNews()}
+  else if(x.dataset.stage){setStage(x.dataset.stage);$(`[data-stage=${x.dataset.stage}]`).focus()}
   else if(x.dataset.course){setCourse(x.dataset.course);$(`[data-course=${S.bank}]`).focus()}
   else if(x.dataset.tier){setTier(x.dataset.tier);$(`[data-tier=${S.tier}]`).focus()}
   else if(x.dataset.topic){S.open=x.dataset.topic;save();home();$(`[data-topic="${S.open}"]`).focus({preventScroll:true})}
