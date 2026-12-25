@@ -1,7 +1,7 @@
 /* Waddesdon Science Flashcards: works offline, and picks up edits by itself.
    It asks the internet for the newest copy first, and uses the saved copy if there is no quick answer. */
-const CACHE = 'wadd-cards-7';
-const FILES = ['./', 'questions.js', 'diagrams.js', 'whatsnew.json', 'manifest.webmanifest', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+const CACHE = 'wadd-cards-8';
+const FILES = ['./', 'questions.js', 'diagrams.js', 'whatsnew.json', 'manifest.webmanifest', 'hero.webp', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-192.png', 'icon-maskable-512.png', 'Poppins-600.woff2', 'Poppins-700.woff2', 'OpenSans-400.woff2', 'OpenSans-700.woff2'];
 self.addEventListener('install', e => {
   self.skipWaiting();
