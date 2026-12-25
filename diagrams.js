@@ -30,17 +30,29 @@ function diagram(id){
   shell:()=>{const a=p.split(".").map(Number);let s=C(150,95,9,'class="d"');a.forEach((n,i)=>{const r=32+i*24;s+=C(150,95,r);for(let k=0;k<n;k++){const pair=Math.floor(k/2),t=(n<=2?k*Math.PI:n<=4?k*Math.PI/2:pair*Math.PI/2+(k%2?.16:-.16)*(2.2-i*.4))-Math.PI/2;const x=150+r*Math.cos(t),y=95+r*Math.sin(t);s+=`<path d="M${(x-4).toFixed(1)} ${(y-4).toFixed(1)}l8 8m0-8l-8 8" class="ar"/>`}});return s},
   prof:()=>{const endo=p==="endo",a=endo?128:96,b=endo?84:138;return axes("Progress of reaction","Energy")+L(`M58 ${a}H98C124 ${a} 130 34 156 34S190 ${b} 214 ${b}H280`,'class="cv"')+T(60,a+17,"Reactants",'class="s"')+T(278,b+(endo?-8:17),"Products",'text-anchor="end" class="s"')+
     (p==="A"?L("M98 96H164",'class="ds"')+arrow(156,96,156,38)+C(136,70,13,'class="lab"')+T(136,76,"A",'class="lt" text-anchor="middle"'):p==="B"?L("M98 96H262",'class="ds"')+arrow(246,96,246,137)+C(270,112,13,'class="lab"')+T(270,118,"B",'class="lt" text-anchor="middle"'):"")},
-  cell:()=>L("M62 70V170Q62 178 70 178H222Q230 178 230 170V70")+R(63,100,166,77,'class="fl"',6)+R(98,56,14,98,H)+R(180,56,14,98,H)+L("M105 56V22H134M187 56V22H158")+R(134,10,24,24,W,3)+T(122,17,"+",'text-anchor="middle"')+T(170,17,"−",'text-anchor="middle"')+
+  cell:()=>L("M62 70V170Q62 178 70 178H222Q230 178 230 170V70")+R(63,100,166,77,'class="fl"',6)+R(98,56,14,98,H)+R(180,56,14,98,H)+L("M105 56V22H126M187 56V22H166")+L("M126 9V35M133 15.500V28.500M159 9V35M166 15.500V28.500")+L("M133 22H159",'class="dsh"')+T(116,15,"+",'text-anchor="middle"')+
     ({A:M(105,76,32,48),B:M(187,76,262,48),C:M(146,140,264,146)})[p],
   chrom:()=>p==="rf"?R(80,8,90,172,W,2)+L("M80 160H170M80 24H170",'class="ds"')+C(125,58,8,'class="d"')+arrow(192,160,192,25)+T(200,98,"8.0 cm")+arrow(66,160,66,58)+T(2,112,"6.0 cm")+T(176,20,"Solvent front",'class="s"')+T(176,176,"Start line",'class="s"')
     :R(70,8,160,172,W,2)+L("M70 156H230M70 24H230",'class="ds"')+C(112,70,8,'class="d"')+C(188,48,8,'class="d"')+C(188,88,8,'class="d"')+C(188,122,8,'class="d"')+T(112,174,"X",'text-anchor="middle"')+T(188,174,"Y",'text-anchor="middle"'),
   dist:()=>C(62,128,32,W)+L("M32 138A32 32 0 0 0 92 138Z",'class="fl"')+R(53,40,18,59,W)+L("M71 54L212 112M71 68L206 124")+L("M100 54L194 92L184 116L90 78Z",F)+L("M62 14V60",'class="k"')+L("M230 134V176H270V134")+R(231,158,38,17,'class="fl"')+L("M206 124Q222 126 236 150M212 112Q238 116 244 146")+L("M48 178l14-14 14 14",'class="ar"')+T(96,184,"Heat",'class="s"')+
     ({A:M(146,86,190,40),B:M(62,24,112,20)})[p],
-  sym:()=>{const w=L("M30 95H110M190 95H270"),box=R(110,75,80,40,W);const dio=L("M112 95H188M130 70V120L168 95ZM168 70V120",'class="dk"')+L("M30 95H112M188 95H270");
-    const rays=(x,y,o)=>`<path d="M${x} ${y}l${o*16} ${-16*Math.abs(o)}m0 0l-3 9m3-9l-9 3" class="ar"/>`;
-    return `<g class="big">`+({lamp:L("M30 95H118M182 95H270")+C(150,95,32,W)+L("M127.4 72.4L172.6 117.6M172.6 72.4L127.4 117.6"),diode:dio,led:dio+L("M160 62l18-22m0 0l-2 10m2-10l-9 4M178 70l18-22m0 0l-2 10m2-10l-9 4",'class="ar"'),
-      ldr:w+box+C(150,95,54)+L("M92 26l20 22m0 0l-2-10m2 10l-10-3M112 16l20 22m0 0l-2-10m2 10l-10-3",'class="ar"'),therm:w+box+L("M112 134H126L184 56"),
-      var:w+box+L("M112 136L188 54m0 0l-4 14m4-14l-14 5"),fuse:w+box+L("M110 95H190")})[p]+"</g>"},
+  /* circuit symbols follow the AQA specification sheet: change them only to match AQA */
+  sym:()=>{const X=150,Y=95,wire=(a,b)=>L(`M24 ${Y}H${a}M${b} ${Y}H276`),box=(w=92,h=36)=>R(X-w/2,Y-h/2,w,h,W),ring=(r=42)=>C(X,Y,r,W),
+      head=(x,y,a,n=13)=>`<path d="M${x} ${y}L${(x-n*Math.cos(a-.36)).toFixed(1)} ${(y-n*Math.sin(a-.36)).toFixed(1)}L${(x-n*Math.cos(a+.36)).toFixed(1)} ${(y-n*Math.sin(a+.36)).toFixed(1)}Z" class="dk"/>`,
+      line=(x1,y1,x2,y2,n)=>L(`M${x1} ${y1}L${x2} ${y2}`)+head(x2,y2,Math.atan2(y2-y1,x2-x1),n),
+      dio=ring()+L(`M24 ${Y}H276M130 ${Y-23}V${Y+23}L172 ${Y}ZM172 ${Y-23}V${Y+23}`),
+      meter=l=>wire(108,192)+ring()+T(X,Y+11,l,'text-anchor="middle" class="mt"');
+    return `<g class="big">`+({
+      lamp:()=>wire(108,192)+ring()+L(`M${X-29.7} ${Y-29.7}L${X+29.7} ${Y+29.7}M${X+29.7} ${Y-29.7}L${X-29.7} ${Y+29.7}`),
+      led:()=>dio+line(186,46,214,18,11)+line(204,60,232,32,11), diode:()=>dio,
+      ldr:()=>ring()+L(`M24 ${Y}H122M178 ${Y}H276`)+box(56,18)+line(84,26,112,52,11)+line(68,42,96,68,11),
+      therm:()=>wire(104,196)+box()+L("M108 136H136L188 50"), var:()=>wire(104,196)+box()+line(110,138,196,46,18),
+      fuse:()=>wire(104,196)+box()+L(`M104 ${Y}H196`), res:()=>wire(104,196)+box(),
+      open:()=>wire(103,197)+C(110,Y,7,W)+C(190,Y,7,W)+L("M116 99L186 138"), closed:()=>wire(103,197)+C(110,Y,7,W)+C(190,Y,7,W)+L("M117 94L188 88"),
+      cell:()=>wire(142,158)+L(`M142 ${Y-34}V${Y+34}M158 ${Y-17}V${Y+17}`)+T(124,Y-16,"+",'text-anchor="middle"'),
+      batt:()=>wire(102,198)+L(`M102 ${Y-34}V${Y+34}M118 ${Y-17}V${Y+17}M182 ${Y-34}V${Y+34}M198 ${Y-17}V${Y+17}`)+L(`M118 ${Y}H182`,'class="dsh"')+T(84,Y-16,"+",'text-anchor="middle"'),
+      volt:()=>meter("V"), amm:()=>meter("A")
+    })[p]()+"</g>"},
   plug:()=>L("M64 20H236L250 60V150Q250 172 226 172H74Q50 172 50 150V60Z",F)+R(140,30,20,34,W,3)+R(74,100,20,34,W,3)+R(206,100,20,34,W,3)+R(208,62,16,34,H,3)+L("M150 64V182",'class="k"')+L("M84 134Q90 160 140 170V186",'class="k"')+L("M216 134Q212 160 160 170V186",'class="k"')+T(232,82,"Fuse",'class="s"')+
     ({A:M(150,88,112,72),B:M(206,151,272,166),C:M(93,151,28,166)})[p],
   heat:()=>axes("Time","Temperature")+L("M52 150L88 122H142L196 58H252L276 34",'class="cv"')+(p==="A"?M(115,122,115,84):M(224,58,224,96)),
@@ -50,8 +62,8 @@ function diagram(id){
   vt:()=>axes("Time in s","Velocity in m/s")+tick([[46,0],[94,2],[142,4],[190,6],[238,8],[286,10]],[[40,12],[80,8],[120,4]])+L("M46 160L142 40H286",'class="cv"'),
   wave:()=>L("M16 95H288",'class="ds"')+L(`M20 95${Array.from({length:53},(_,i)=>`L${20+i*5} ${(95-50*Math.sin(i*5*Math.PI/50)).toFixed(1)}`).join("")}`,'class="cv"')+(p==="A"?arrow(145,95,145,46)+C(168,62,13,'class="lab"')+T(168,68,"A",'class="lt" text-anchor="middle"'):L("M45 45V18M145 45V18",'class="ds"')+arrow(46,26,144,26)+C(95,26,13,'class="lab"')+T(95,32,"B",'class="lt" text-anchor="middle"'))
   };
-  S.circ=()=>{const am=(x,y,l,t="")=>C(x,y,15,W)+T(x,y+6,l,'text-anchor="middle"')+(t?T(x,y+32,t,'text-anchor="middle" class="s"'):"");const bat=(x,y)=>L(`M${x-6} ${y-13}v26`)+L(`M${x+6} ${y-7}v14`,'class="k"');
-    return p==="par"?L("M144 24H40V172H260V24H156M40 100H260")+bat(150,24)+R(170,90,50,20,W)+R(170,162,50,20,W)+am(40,62,"A","").replace(">A<",">A<")+am(108,100,"A","2 A")+am(108,172,"A","")+T(62,67,"5 A",'class="s"')+T(128,160,"?",'class="q"')
-      :L("M144 30H40V120H260V30H156M70 120V166H85M115 166H132V120M168 120V166H185M215 166H232V120")+bat(150,30)+T(150,62,"12 V",'text-anchor="middle" class="s"')+R(76,110,50,20,W)+R(174,110,50,20,W)+am(100,166,"V")+am(200,166,"V")+T(100,103,"8 V",'text-anchor="middle" class="s"')+T(200,103,"?",'text-anchor="middle" class="q"')};
+  S.circ=()=>{const am=(x,y,l,t="")=>C(x,y,15,W)+T(x,y+6,l,'text-anchor="middle"')+(t?T(x,y+32,t,'text-anchor="middle" class="s"'):"");const bat=(x,y)=>L(`M${x-20} ${y-13}v26M${x-13} ${y-6.5}v13M${x+13} ${y-13}v26M${x+20} ${y-6.5}v13`)+L(`M${x-13} ${y}h26`,'class="dsh"')+T(x-28,y-5,"+",'text-anchor="middle" class="s"');
+    return p==="par"?L("M130 24H40V172H260V24H170M40 100H260")+bat(150,24)+R(170,90,50,20,W)+R(170,162,50,20,W)+am(40,62,"A","").replace(">A<",">A<")+am(108,100,"A","2 A")+am(108,172,"A","")+T(62,67,"5 A",'class="s"')+T(128,160,"?",'class="q"')
+      :L("M130 30H40V120H260V30H170M70 120V166H85M115 166H132V120M168 120V166H185M215 166H232V120")+bat(150,30)+T(150,62,"12 V",'text-anchor="middle" class="s"')+R(76,110,50,20,W)+R(174,110,50,20,W)+am(100,166,"V")+am(200,166,"V")+T(100,103,"8 V",'text-anchor="middle" class="s"')+T(200,103,"?",'text-anchor="middle" class="q"')};
   return `<svg class="dg" viewBox="${/^(heat|prof|decay|spring|dt|vt)$/.test(n)?"-18 2 320 202":"0 0 300 196"}" aria-hidden="true">${S[n]()}</svg>`;
 }

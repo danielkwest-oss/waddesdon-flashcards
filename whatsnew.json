@@ -1,5 +1,14 @@
 [
  {
+  "id": 8,
+  "date": "25 December 2026",
+  "notes": [
+   "Circuit symbols redrawn to match the AQA specification",
+   "New symbol cards: resistor, open and closed switch, cell, battery, voltmeter and ammeter",
+   "New app icon, marked KS3/4"
+  ]
+ },
+ {
   "id": 7,
   "date": "25 December 2026",
   "notes": [
